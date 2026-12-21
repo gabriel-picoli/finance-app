@@ -1,0 +1,14 @@
+model Category {
+    id     String          @id @default(uuid())
+    userId String
+    user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+    name   String
+    type   TransactionType
+    icon   String?
+
+    transactions Transaction[]
+
+    @@unique([userId, name, type])
+    @@index([userId])
+    @@map("categories")
+}

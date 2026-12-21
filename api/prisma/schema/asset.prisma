@@ -1,0 +1,36 @@
+enum AssetClass {
+    STOCK
+    FII
+    FIXED_INCOME
+    FUND
+    CRYPTO
+}
+
+model Asset {
+    id        String     @id @default(uuid())
+    userId    String
+    user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+    ticker    String
+    name      String
+    class     AssetClass
+    segment   String?
+    createdAt DateTime   @default(now())
+
+    positions AssetPosition[]
+
+    @@unique([userId, ticker])
+    @@index([userId])
+    @@map("assets")
+}
+
+model AssetPosition {
+    id       String   @id @default(uuid())
+    assetId  String
+    asset    Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+    quantity Decimal  @db.Decimal(18, 8)
+    avgPrice Decimal  @db.Decimal(14, 4)
+    date     DateTime @default(now())
+
+    @@index([assetId])
+    @@map("asset_positions")
+}
