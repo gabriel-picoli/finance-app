@@ -1,0 +1,20 @@
+model RecurringTransaction {
+    id          String          @id @default(uuid())
+    userId      String
+    user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accountId   String
+    account     Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+    description String
+    amount      Decimal         @db.Decimal(14, 2)
+    type        TransactionType
+    dayOfMonth  Int
+    startDate   DateTime
+    endDate     DateTime?
+    active      Boolean         @default(true)
+    createdAt   DateTime        @default(now())
+
+    generatedTransactions Transaction[]
+
+    @@index([userId])
+    @@map("recurring_transactions")
+}

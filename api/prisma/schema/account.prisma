@@ -1,0 +1,25 @@
+enum AccountType {
+    CHECKING
+    SAVINGS_BOX
+    BROKERAGE
+    CASH
+}
+
+model Account {
+    id           String      @id @default(uuid())
+    userId       String
+    user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+    name         String
+    instituition String
+    type         AccountType
+    balance      Decimal     @default(0) @db.Decimal(14, 2)
+    color        String?
+    createdAt    DateTime    @default(now())
+    updatedAt    DateTime    @updatedAt
+
+    transactions         Transaction[]
+    recurringTransaction RecurringTransaction[]
+
+    @@index([userId])
+    @@map("accounts")
+}
