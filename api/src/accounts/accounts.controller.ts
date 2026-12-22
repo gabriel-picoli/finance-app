@@ -10,11 +10,10 @@ import {
 } from "@nestjs/common"
 import { CurrentUser } from "../auth/decorators/current-user.decorator"
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard"
+import type { AuthenticatedUser } from "../auth//types/authenticated-user.types"
 import { AccountsService } from "./accounts.service"
 import { CreateAccountDTO } from "./dto/create-account.dto"
 import { UpdateAccountDTO } from "./dto/update-account.dto"
-
-type AuthenticatedUser = { userId: string; email: string }
 
 @Controller("accounts")
 @UseGuards(JwtAuthGuard)
