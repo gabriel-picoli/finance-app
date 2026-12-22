@@ -9,8 +9,8 @@ model Transaction {
     user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
     accountId   String
     account     Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
-    categoryId  String?
-    category    Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+    categoryId  String
+    category    Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
     type        TransactionType
     description String
     amount      Decimal               @db.Decimal(14, 2)

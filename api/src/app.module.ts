@@ -6,6 +6,7 @@ import { AccountsService } from "./accounts/accounts.service"
 import { AuthModule } from "./auth/auth.module"
 import { CategoriesModule } from "./categories/categories.module"
 import { PrismaModule } from "./prisma/prisma.module"
+import { TransactionsModule } from "./transactions/transactions.module"
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { PrismaModule } from "./prisma/prisma.module"
     AuthModule,
     AccountsModule,
     CategoriesModule,
+    TransactionsModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],
