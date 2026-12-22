@@ -4,6 +4,7 @@ import { AccountsController } from "./accounts/accounts.controller"
 import { AccountsModule } from "./accounts/accounts.module"
 import { AccountsService } from "./accounts/accounts.service"
 import { AuthModule } from "./auth/auth.module"
+import { CategoriesModule } from "./categories/categories.module"
 import { PrismaModule } from "./prisma/prisma.module"
 
 @Module({
@@ -12,6 +13,7 @@ import { PrismaModule } from "./prisma/prisma.module"
     PrismaModule,
     AuthModule,
     AccountsModule,
+    CategoriesModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],
