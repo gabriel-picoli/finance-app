@@ -1,8 +1,10 @@
-import { Body, Controller, Post, Res } from "@nestjs/common"
+import { Body, Controller, Get, Post, Res, UseGuards } from "@nestjs/common"
 import type { Response } from "express"
 import { AuthService } from "./auth.service"
+import { CurrentUser } from "./decorators/current-user.decorator"
 import { LoginDTO } from "./dto/login.dto"
 import { RegisterDTO } from "./dto/register.dto"
+import { JwtAuthGuard } from "./guards/jwt-auth.guard"
 
 @Controller("auth")
 export class AuthController {
@@ -30,6 +32,12 @@ export class AuthController {
     this.setCookie(res, token)
 
     return { message: "Success" }
+  }
+
+  @Get("me")
+  @UseGuards(JwtAuthGuard)
+  async me(@CurrentUser() user: { userId: string; email: string }) {
+    return user
   }
 
   private setCookie(res: Response, token: string) {
