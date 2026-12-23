@@ -16,9 +16,13 @@ export function SidebarNavItem({
   const isActive = pathname.startsWith(href)
 
   return (
-    <NavItem href={href} $active={isActive}>
+    <NavItem
+      href={href}
+      $active={isActive}
+      aria-current={isActive ? "page" : undefined}
+    >
       <IconWrapper $active={isActive}>
-        <Icon size={19} stroke={1.75} />
+        <Icon size={19} stroke={isActive ? 2.1 : 1.75} />
       </IconWrapper>
 
       <Label>{label}</Label>

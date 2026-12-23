@@ -1,6 +1,6 @@
 export const colors = {
   background: "#ffffff",
-  surface: "#f5f5f5",
+  surface: "#f1f1f3",
   surfaceElevated: "#ffffff",
 
   primary: "#8a05be",

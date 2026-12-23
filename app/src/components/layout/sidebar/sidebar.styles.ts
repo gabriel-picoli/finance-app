@@ -10,7 +10,7 @@ export const SidebarContainer = styled.aside`
   z-index: 10;
   padding: ${({ theme }) => theme.spacing["5"]} ${({ theme }) => theme.spacing["3"]};
   background: ${({ theme }) => theme.colors.surfaceElevated};
-  box-shadow: 2px 0 8px ${({ theme }) => `${theme.colors.text}0a`};
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
 `
 
 export const LogoSection = styled.div`
