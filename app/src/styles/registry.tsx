@@ -2,7 +2,13 @@
 
 import { useServerInsertedHTML } from "next/navigation"
 import { type PropsWithChildren, useState } from "react"
-import { ServerStyleSheet, StyleSheetManager } from "styled-components"
+import {
+  ServerStyleSheet,
+  StyleSheetManager,
+  ThemeProvider,
+} from "styled-components"
+import { GlobalStyle } from "./global.styles"
+import { theme } from "./theme"
 
 export default function StyledComponentsRegistry({
   children,
@@ -17,11 +23,23 @@ export default function StyledComponentsRegistry({
     return <>{styles}</>
   })
 
-  if (typeof window !== "undefined") return <>{children}</>
+  if (typeof window !== "undefined") {
+    return (
+      <ThemeProvider theme={theme}>
+        <GlobalStyle />
+
+        {children}
+      </ThemeProvider>
+    )
+  }
 
   return (
     <StyleSheetManager sheet={styledComponentsStyleSheet.instance}>
-      {children}
+      <ThemeProvider theme={theme}>
+        <GlobalStyle />
+
+        {children}
+      </ThemeProvider>
     </StyleSheetManager>
   )
 }
