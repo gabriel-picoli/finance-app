@@ -3,7 +3,7 @@ export const colors = {
   surface: "#f5f5f5",
   surfaceElevated: "#ffffff",
 
-  primary: "#8A05BE",
+  primary: "#8a05be",
   primaryHover: "#7004a3",
 
   success: "#16a34a",
