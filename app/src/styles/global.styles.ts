@@ -3,7 +3,6 @@ import { createGlobalStyle } from "styled-components"
 export const GlobalStyle = createGlobalStyle`
   html {
     height: 100%;
-    color-scheme: dark;
   }
 
   html,

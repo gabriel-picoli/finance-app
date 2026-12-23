@@ -1,20 +1,20 @@
 export const colors = {
-  background: "#0a0a0a",
-  surface: "#141414",
-  surfaceElevated: "#1c1c1c",
+  background: "#ffffff",
+  surface: "#f5f5f5",
+  surfaceElevated: "#ffffff",
 
   primary: "#8A05BE",
-  primaryHover: "#9d1ed4",
+  primaryHover: "#7004a3",
 
-  success: "#22c55e",
-  danger: "#ef4444",
-  warning: "#eab308",
-  info: "#3b82f6",
+  success: "#16a34a",
+  danger: "#dc2626",
+  warning: "#ca8a04",
+  info: "#2563eb",
 
-  text: "#ededed",
-  textMuted: "#a3a3a3",
-  textDisabled: "#595959",
+  text: "#171717",
+  textMuted: "#6b6b6b",
+  textDisabled: "#a3a3a3",
 
-  border: "#262626",
-  borderHover: "#3a3a3a",
+  border: "#e5e5e5",
+  borderHover: "#d4d4d4",
 } as const
