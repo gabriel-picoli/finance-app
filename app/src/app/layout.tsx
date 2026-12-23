@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Sora } from "next/font/google"
+import { ReactNode } from "react"
 import { QueryProvider } from "@/providers/QueryProvider"
 import StyledComponentsRegistry from "@/styles/registry"
 
@@ -14,11 +15,7 @@ export const metadata: Metadata = {
   description: "Gerenciamento financeiro pessoal",
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <body className={sora.variable}>
