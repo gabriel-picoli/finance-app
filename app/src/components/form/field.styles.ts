@@ -28,6 +28,15 @@ type InputShellProps = {
   $disabled?: boolean
 }
 
+export const IconSlot = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: ${({ theme }) => theme.colors.textMuted};
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+`
+
 export const InputShell = styled.div<InputShellProps>`
   display: flex;
   align-items: center;
@@ -35,7 +44,7 @@ export const InputShell = styled.div<InputShellProps>`
   width: 100%;
   padding: 0 ${({ theme }) => theme.spacing["3"]};
   height: 44px;
-  border-radius: ${({ theme }) => theme.borderRadius.md};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
   border: 1px solid ${({ theme }) => theme.colors.border};
   background: ${({ theme }) => theme.colors.surfaceElevated};
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -43,6 +52,10 @@ export const InputShell = styled.div<InputShellProps>`
   &:focus-within {
     border-color: ${({ theme }) => theme.colors.primary};
     box-shadow: 0 0 0 3px ${({ theme }) => `${theme.colors.primary}1a`};
+
+    ${IconSlot} {
+      color: ${({ theme }) => theme.colors.primary};
+    }
   }
 
   ${({ $hasError, theme }) =>
@@ -50,9 +63,17 @@ export const InputShell = styled.div<InputShellProps>`
     css`
       border-color: ${theme.colors.danger};
 
+      ${IconSlot} {
+        color: ${theme.colors.danger};
+      }
+
       &:focus-within {
         border-color: ${theme.colors.danger};
         box-shadow: 0 0 0 3px ${`${theme.colors.danger}1a`};
+
+        ${IconSlot} {
+          color: ${theme.colors.danger};
+        }
       }
     `}
 
@@ -63,14 +84,6 @@ export const InputShell = styled.div<InputShellProps>`
       background: ${theme.colors.surface};
       cursor: not-allowed;
     `}
-`
-
-export const IconSlot = styled.span`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: ${({ theme }) => theme.colors.textMuted};
-  flex-shrink: 0;
 `
 
 export const BareInput = styled.input`

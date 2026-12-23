@@ -5,6 +5,7 @@ import { IconAt, IconLock } from "@tabler/icons-react"
 import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { isApiError } from "@/api"
+import { Button } from "@/components/button"
 import { Input } from "@/components/form"
 import { useLoginMutation } from "../../queries/auth.mutations"
 import { type LoginFormValues, loginSchema } from "../../schemas/login.schema"
@@ -16,7 +17,6 @@ import {
   Form,
   FormError,
   FormHeader,
-  SubmitButton,
   Subtitle,
   Title,
 } from "./login-form.styles"
@@ -70,9 +70,9 @@ export function LoginForm() {
         <FormError role="alert">{loginMutation.error.message}</FormError>
       )}
 
-      <SubmitButton type="submit" disabled={loginMutation.isPending}>
-        {loginMutation.isPending ? "Entrando..." : "Entrar"}
-      </SubmitButton>
+      <Button variant="primary" size="md" isLoading={loginMutation.isPending}>
+        Entrar
+      </Button>
 
       <FooterDivider />
 

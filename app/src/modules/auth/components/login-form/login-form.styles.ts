@@ -30,6 +30,7 @@ export const FieldsGroup = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing["5"]};
+  margin-bottom: ${({ theme }) => theme.spacing["8"]};
 `
 
 export const FormError = styled.p`
@@ -40,37 +41,6 @@ export const FormError = styled.p`
   border: 1px solid ${({ theme }) => `${theme.colors.danger}33`};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   padding: ${({ theme }) => `${theme.spacing["3"]} ${theme.spacing["4"]}`};
-`
-
-export const SubmitButton = styled.button`
-  margin-top: ${({ theme }) => theme.spacing["6"]};
-  height: 50px;
-  border: none;
-  border-radius: ${({ theme }) => theme.borderRadius.md};
-  background: ${({ theme }) => theme.colors.primary};
-  color: #ffffff;
-  font-size: ${({ theme }) => theme.typography.fontSize.md};
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  box-shadow: 0 8px 20px -6px ${({ theme }) => `${theme.colors.primary}80`};
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-
-  &:hover:not(:disabled) {
-    background: ${({ theme }) => theme.colors.primaryHover};
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -8px ${({ theme }) => `${theme.colors.primary}99`};
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(0);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
 `
 
 export const FooterDivider = styled.div`
