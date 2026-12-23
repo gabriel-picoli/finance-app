@@ -1,9 +1,7 @@
 export const typography = {
   fontFamily: {
-    sans: "var(--font-geist-sans), sans-serif",
-    mono: "var(--font-geist-mono), monospace",
+    sans: "var(--font-sans), sans-serif",
   },
-
   fontSize: {
     xs: "0.75rem",
     sm: "0.875rem",
@@ -14,14 +12,13 @@ export const typography = {
     "3xl": "1.875rem",
     "4xl": "2.25rem",
   },
-
   fontWeight: {
     regular: 400,
     medium: 500,
     semibold: 600,
     bold: 700,
+    bolder: 800,
   },
-
   lineHeight: {
     tight: 1.2,
     normal: 1.5,

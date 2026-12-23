@@ -7,11 +7,13 @@ import { useForm } from "react-hook-form"
 import { isApiError } from "@/api"
 import { Button } from "@/components/button"
 import { Input } from "@/components/form"
-import { useLoginMutation } from "../../queries/auth.mutations"
-import { type LoginFormValues, loginSchema } from "../../schemas/login.schema"
+import { useLoginMutation } from "../../../queries/auth.mutations"
 import {
-  FieldsGroup,
-  FooterDivider,
+  type LoginFormValues,
+  loginSchema,
+} from "../../../schemas/login.schema"
+import {
+  Fields,
   FooterLink,
   FooterText,
   Form,
@@ -19,7 +21,7 @@ import {
   FormHeader,
   Subtitle,
   Title,
-} from "./login-form.styles"
+} from "../auth-form-elements.styles"
 
 export function LoginForm() {
   const loginMutation = useLoginMutation()
@@ -44,7 +46,7 @@ export function LoginForm() {
         <Subtitle>Acesse sua conta para continuar.</Subtitle>
       </FormHeader>
 
-      <FieldsGroup>
+      <Fields>
         <Input
           label="E-mail"
           type="email"
@@ -64,7 +66,7 @@ export function LoginForm() {
           error={errors.password?.message}
           {...register("password")}
         />
-      </FieldsGroup>
+      </Fields>
 
       {loginMutation.isError && isApiError(loginMutation.error) && (
         <FormError role="alert">{loginMutation.error.message}</FormError>
@@ -73,8 +75,6 @@ export function LoginForm() {
       <Button variant="primary" size="md" isLoading={loginMutation.isPending}>
         Entrar
       </Button>
-
-      <FooterDivider />
 
       <FooterText>
         Ainda não tem conta?{" "}
