@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components"
+import type { FieldSize } from "./field.types"
 
 export const FieldContainer = styled.div`
   display: flex;
@@ -26,28 +27,46 @@ export const ErrorText = styled.span`
 type InputShellProps = {
   $hasError?: boolean
   $disabled?: boolean
+  $size?: FieldSize
 }
 
-export const IconSlot = styled.span`
+export const IconSlot = styled.span<{ $size?: FieldSize }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: ${({ theme }) => theme.colors.textMuted};
   flex-shrink: 0;
   transition: color 0.15s ease;
+
+  svg {
+    width: ${({ $size }) => ($size === "sm" ? "16px" : "18px")};
+    height: ${({ $size }) => ($size === "sm" ? "16px" : "18px")};
+  }
 `
+
+const sizeStyles = {
+  sm: css`
+    height: 36px;
+    padding: 0 ${({ theme }) => theme.spacing["2"] ?? "10px"};
+    gap: ${({ theme }) => theme.spacing["2"] ?? "6px"};
+  `,
+  md: css`
+    height: 44px;
+    padding: 0 ${({ theme }) => theme.spacing["3"]};
+    gap: ${({ theme }) => theme.spacing["2"]};
+  `,
+}
 
 export const InputShell = styled.div<InputShellProps>`
   display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.spacing["2"]};
   width: 100%;
-  padding: 0 ${({ theme }) => theme.spacing["3"]};
-  height: 44px;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
   border: 1px solid ${({ theme }) => theme.colors.border};
   background: ${({ theme }) => theme.colors.surfaceElevated};
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  ${({ $size = "md" }) => sizeStyles[$size]}
 
   &:focus-within {
     border-color: ${({ theme }) => theme.colors.primary};
@@ -86,7 +105,7 @@ export const InputShell = styled.div<InputShellProps>`
     `}
 `
 
-export const BareInput = styled.input`
+export const BareInput = styled.input<{ $size?: FieldSize }>`
   flex: 1;
   height: 100%;
   width: 100%;
@@ -94,7 +113,10 @@ export const BareInput = styled.input`
   outline: none;
   background: transparent;
   color: ${({ theme }) => theme.colors.text};
-  font-size: ${({ theme }) => theme.typography.fontSize.md};
+  font-size: ${({ theme, $size }) =>
+    $size === "sm"
+      ? theme.typography.fontSize.sm
+      : theme.typography.fontSize.md};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
 
   &::placeholder {

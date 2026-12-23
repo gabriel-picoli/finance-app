@@ -1,11 +1,29 @@
 import styled, { css } from "styled-components"
 import type { ButtonSize, ButtonVariant } from "./button.types"
 
+const iconSizes: Record<ButtonSize, string> = {
+  sm: "15px",
+  md: "18px",
+  lg: "20px",
+}
+
+export const IconSlot = styled.span<{ $size: ButtonSize }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg {
+    width: ${({ $size }) => iconSizes[$size]};
+    height: ${({ $size }) => iconSizes[$size]};
+  }
+`
+
 const sizeStyles = {
   sm: css`
     height: 36px;
     padding: 0 ${({ theme }) => theme.spacing["3"]};
-    font-size: ${({ theme }) => theme.typography.fontSize.sm};
+    font-size: ${({ theme }) => theme.typography.fontSize.xs};
   `,
   md: css`
     height: 44px;
@@ -52,7 +70,7 @@ export const StyledButton = styled.button<StyledButtonProps>`
   align-items: center;
   justify-content: center;
   gap: ${({ theme }) => theme.spacing["2"]};
-  border-radius: ${({ theme }) => theme.borderRadius.md};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   font-family: ${({ theme }) => theme.typography.fontFamily.sans};
   cursor: pointer;
