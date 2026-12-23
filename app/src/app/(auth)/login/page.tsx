@@ -1,3 +1,3 @@
-import LoginPage from "@/modules/pages/login"
+import LoginPage from "@/modules/auth/pages/login"
 
 export default LoginPage
