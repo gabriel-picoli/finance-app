@@ -11,7 +11,7 @@ const sora = Sora({
 })
 
 export const metadata: Metadata = {
-  title: "Finance App",
+  title: "FNCE.",
   description: "Gerenciamento financeiro pessoal",
 }
 
