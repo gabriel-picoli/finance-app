@@ -14,7 +14,17 @@ type InputProps = BaseFieldProps & InputHTMLAttributes<HTMLInputElement>
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    { label, error, helperText, leftIcon, rightIcon, id, disabled, ...rest },
+    {
+      label,
+      error,
+      helperText,
+      leftIcon,
+      rightIcon,
+      fieldSize = "md",
+      id,
+      disabled,
+      ...rest
+    },
     ref,
   ) => {
     const inputId = id ?? rest.name
@@ -23,18 +33,23 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <FieldContainer>
         {label && <Label htmlFor={inputId}>{label}</Label>}
 
-        <InputShell $hasError={Boolean(error)} $disabled={disabled}>
-          {leftIcon && <IconSlot>{leftIcon}</IconSlot>}
+        <InputShell
+          $hasError={Boolean(error)}
+          $disabled={disabled}
+          $size={fieldSize}
+        >
+          {leftIcon && <IconSlot $size={fieldSize}>{leftIcon}</IconSlot>}
 
           <BareInput
             id={inputId}
             ref={ref}
             disabled={disabled}
+            $size={fieldSize}
             aria-invalid={Boolean(error)}
             {...rest}
           />
 
-          {rightIcon && <IconSlot>{rightIcon}</IconSlot>}
+          {rightIcon && <IconSlot $size={fieldSize}>{rightIcon}</IconSlot>}
         </InputShell>
 
         {error ? (
@@ -46,5 +61,3 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     )
   },
 )
-
-Input.displayName = "Input"

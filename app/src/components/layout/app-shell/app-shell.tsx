@@ -1,13 +1,18 @@
 import type { PropsWithChildren } from "react"
+import { Header } from "../header/header"
 import { Sidebar } from "../sidebar"
-import { MainContent, ShellContainer } from "./app-shell.styles"
+import { ContentColumn, MainContent, ShellContainer } from "./app-shell.styles"
 
 export function AppShell({ children }: PropsWithChildren) {
   return (
     <ShellContainer>
       <Sidebar />
 
-      <MainContent>{children}</MainContent>
+      <ContentColumn>
+        <Header />
+        
+        <MainContent>{children}</MainContent>
+      </ContentColumn>
     </ShellContainer>
   )
 }

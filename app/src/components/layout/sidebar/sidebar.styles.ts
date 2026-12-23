@@ -9,7 +9,7 @@ export const SidebarContainer = styled.aside`
   top: 0;
   z-index: 10;
   padding: ${({ theme }) => theme.spacing["5"]} ${({ theme }) => theme.spacing["3"]};
-  background: ${({ theme }) => theme.colors.surfaceElevated};
+  background: ${({ theme }) => theme.colors.background};
   border-right: 1px solid ${({ theme }) => theme.colors.border};
 `
 
@@ -19,6 +19,7 @@ export const LogoSection = styled.div`
   gap: ${({ theme }) => theme.spacing["2"]};
   padding: 0 ${({ theme }) => theme.spacing["3"]};
   margin-bottom: ${({ theme }) => theme.spacing["8"]};
+  margin-top: ${({ theme }) => theme.spacing["3"]};
 `
 
 export const NavList = styled.nav`

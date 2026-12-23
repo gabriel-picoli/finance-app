@@ -1,5 +1,5 @@
 import { forwardRef } from "react"
-import { StyledButton } from "./button.styles"
+import { IconSlot, StyledButton } from "./button.styles"
 import type { ButtonProps } from "./button.types"
 import { LoadingDots } from "./loading-dots"
 
@@ -10,6 +10,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size = "md",
       isLoading = false,
       fullWidth = false,
+      leftIcon,
+      rightIcon,
       disabled,
       children,
       ...rest
@@ -26,7 +28,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={isLoading}
         {...rest}
       >
-        {isLoading ? <LoadingDots /> : children}
+        {isLoading ? (
+          <LoadingDots />
+        ) : (
+          <>
+            {leftIcon && <IconSlot $size={size}>{leftIcon}</IconSlot>}
+
+            {children}
+
+            {rightIcon && <IconSlot $size={size}>{rightIcon}</IconSlot>}
+          </>
+        )}
       </StyledButton>
     )
   },
