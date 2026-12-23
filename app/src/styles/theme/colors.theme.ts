@@ -14,7 +14,25 @@ export const colors = {
   text: "#171717",
   textMuted: "#6b6b6b",
   textDisabled: "#a3a3a3",
+  transparent: "transparent",
 
   border: "#e5e5e5",
   borderHover: "#d4d4d4",
+
+  chart: {
+    income: "#16a34a",
+    expense: "#dc2626",
+    saved: "#8a05be",
+    grid: "#e5e5e5",
+    cursor: "#f1f1f3",
+    palette: {
+      violet: "#7c3aed",
+      green: "#10b981",
+      amber: "#f59e0b",
+      blue: "#3b82f6",
+      pink: "#ec4899",
+      slate: "#94a3b8",
+      orange: "#f97316",
+    },
+  },
 } as const
