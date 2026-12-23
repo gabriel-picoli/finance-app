@@ -3,6 +3,7 @@ export const typography = {
     sans: "var(--font-sans), sans-serif",
   },
   fontSize: {
+    "2xs": "0.6875rem",
     xs: "0.75rem",
     sm: "0.875rem",
     md: "1rem",

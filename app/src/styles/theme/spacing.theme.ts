@@ -2,7 +2,9 @@ const base = 4
 
 export const spacing = {
   "0": "0px",
+  "0.5": `${base * 0.5}px`,
   "1": `${base * 1}px`,
+  "1.5": `${base * 1.5}px`,
   "2": `${base * 2}px`,
   "3": `${base * 3}px`,
   "4": `${base * 4}px`,

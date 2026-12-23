@@ -1,3 +1,3 @@
-export default function DashboardPage() {
-  return <div>dashboard</div>
-}
+import  DashboardPage  from "@/modules/dashboard/pages/dashboard";
+
+export default DashboardPage
