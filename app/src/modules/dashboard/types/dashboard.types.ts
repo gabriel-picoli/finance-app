@@ -1,4 +1,4 @@
-export type TransactionType = "income" | "expense" | "investment"
+export type TransactionType = "INCOME" | "EXPENSE" | "INVESTMENT"
 
 export interface DashboardKpi {
   label: string

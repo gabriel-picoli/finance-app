@@ -28,9 +28,9 @@ interface RecentTransactionsProps {
 }
 
 function getTransactionIcon(type: RecentTransaction["type"]) {
-  if (type === "income") return <IconArrowDownLeft size={16} />
+  if (type === "INCOME") return <IconArrowDownLeft size={16} />
 
-  if (type === "investment") return <IconTrendingUp size={16} />
+  if (type === "INVESTMENT") return <IconTrendingUp size={16} />
 
   return <IconArrowUpRight size={16} />
 }

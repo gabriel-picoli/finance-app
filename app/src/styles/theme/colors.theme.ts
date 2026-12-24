@@ -29,7 +29,7 @@ export const colors = {
       soft: "#ffe4e6",
     },
     INVESTMENT: {
-      color: "#7c3aed",
+      color: "#8a05be",
       soft: "#ede9fe",
     },
   },
@@ -37,11 +37,11 @@ export const colors = {
   chart: {
     income: "#16a34a",
     expense: "#e11d48",
-    saved: "#7c3aed",
+    saved: "#8a05be",
     grid: "#e2e8f0",
     cursor: "#f1f5f9",
     palette: {
-      violet: "#7c3aed",
+      violet: "#8a05be",
       green: "#16a34a",
       amber: "#f59e0b",
       blue: "#2563eb",

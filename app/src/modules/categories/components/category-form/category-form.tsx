@@ -34,6 +34,7 @@ export function CategoryForm({ category, onSuccess }: CategoryFormProps) {
 
   const createMutation = useCreateCategoryMutation()
   const updateMutation = useUpdateCategoryMutation()
+
   const mutation = isEditing ? updateMutation : createMutation
 
   const {

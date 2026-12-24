@@ -15,8 +15,11 @@ import { Container } from "./category-manager.styles"
 
 export function CategoryManager() {
   const theme = useTheme()
+
   const { data: categories } = useCategoriesQuery()
+
   const deleteMutation = useDeleteCategoryMutation()
+
   const { open } = useCreateDrawer()
 
   const incomeCategories =

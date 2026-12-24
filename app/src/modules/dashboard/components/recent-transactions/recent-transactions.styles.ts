@@ -42,21 +42,21 @@ export const TypeIcon = styled.div<{ $type: TransactionType }>`
   flex-shrink: 0;
 
   ${({ $type, theme }) => {
-    if ($type === "income") {
+    if ($type === "INCOME") {
       return `
-        color: ${theme.colors.success};
-        background: color-mix(in srgb, ${theme.colors.success} 12%, ${theme.colors.transparent});
+        color: ${theme.colors.transaction.INCOME.color};
+        background: color-mix(in srgb, ${theme.colors.transaction.INCOME.color} 12%, ${theme.colors.transparent});
       `
     }
-    if ($type === "investment") {
+    if ($type === "INVESTMENT") {
       return `
-        color: ${theme.colors.primary};
-        background: color-mix(in srgb, ${theme.colors.primary} 12%, ${theme.colors.transparent});
+        color: ${theme.colors.transaction.INVESTMENT.color};
+        background: color-mix(in srgb, ${theme.colors.transaction.INVESTMENT.color} 12%, ${theme.colors.transparent});
       `
     }
     return `
-      color: ${theme.colors.danger};
-      background: color-mix(in srgb, ${theme.colors.danger} 12%, ${theme.colors.transparent});
+      color: ${theme.colors.transaction.EXPENSE.color};
+      background: color-mix(in srgb, ${theme.colors.transaction.EXPENSE.color} 12%, ${theme.colors.transparent});
     `
   }}
 `
@@ -87,8 +87,11 @@ export const TransactionAmount = styled.span<{ $type: TransactionType }>`
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   white-space: nowrap;
   color: ${({ $type, theme }) => {
-    if ($type === "income") return theme.colors.success
-    if ($type === "investment") return theme.colors.primary
+    if ($type === "INCOME") return theme.colors.transaction.INCOME.color
+
+    if ($type === "EXPENSE") return theme.colors.transaction.EXPENSE.color
+
+    if ($type === "INVESTMENT") return theme.colors.transaction.INVESTMENT.color
     return theme.colors.text
   }};
 `
