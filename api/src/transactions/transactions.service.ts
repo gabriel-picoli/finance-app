@@ -105,7 +105,7 @@ export class TransactionsService {
     }
 
     if (dto.categoryId) {
-      await this.ensureAccountOwnership(userId, dto.categoryId)
+      await this.ensureCategoryOwnership(userId, dto.categoryId)
     }
 
     // tudo dentro desse bloco eh uma operaçao ATOMICA: ou tudo funciona, ou nao acontece nada
