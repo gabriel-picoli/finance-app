@@ -23,13 +23,18 @@ import { DateRangeCalendar } from "./date-range-calendar"
 import { CalendarPopover, PopoverWrapper } from "./date-range-input.styles"
 import {
   type DateRange,
+  format,
   formatRangeDisplay,
+  formatSingleDate,
   nextSelection,
+  parseSingleDate,
 } from "./date-range-input.utils"
 
 type DateRangeInputProps<TFieldValues extends FieldValues> = BaseFieldProps & {
   name: Path<TFieldValues>
   control: Control<TFieldValues>
+  mode?: "single" | "range"
+  placeholder?: string
   disabled?: boolean
 }
 
@@ -39,9 +44,12 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
   helperText,
   name,
   control,
+  mode = "range",
+  placeholder,
   disabled,
 }: DateRangeInputProps<TFieldValues>) {
   const [isOpen, setIsOpen] = useState(false)
+
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -61,15 +69,40 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [isOpen])
 
+  const defaultPlaceholder =
+    mode === "single" ? "Selecione a data" : "Selecione o período"
+
   return (
     <Controller
       control={control}
       name={name}
-      render={({ field }) => {
-        const range: DateRange = field.value ?? {}
+      render={({ field, fieldState }) => {
+        const errorMessage = error ?? fieldState.error?.message
+
+        const singleDate =
+          mode === "single" ? parseSingleDate(field.value) : undefined
+
+        const range: DateRange =
+          mode === "single"
+            ? { from: singleDate, to: undefined }
+            : (field.value ?? {})
+
+        const displayValue =
+          mode === "single"
+            ? formatSingleDate(field.value)
+            : formatRangeDisplay(range)
 
         function handleSelectDay(day: Date) {
+          if (mode === "single") {
+            // salva no formato "YYYY-MM-DD"
+            field.onChange(format(day, "yyyy-MM-dd"))
+            setIsOpen(false)
+
+            return
+          }
+
           const updated = nextSelection(range, day)
+
           field.onChange(updated)
 
           if (updated.from && updated.to) {
@@ -83,7 +116,7 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
 
             <PopoverWrapper ref={wrapperRef}>
               <InputShell
-                $hasError={Boolean(error)}
+                $hasError={Boolean(errorMessage)}
                 $disabled={disabled}
                 onClick={() => !disabled && setIsOpen((prev) => !prev)}
               >
@@ -94,8 +127,8 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
                 <BareInput
                   readOnly
                   disabled={disabled}
-                  placeholder="Selecione o período"
-                  value={formatRangeDisplay(range)}
+                  placeholder={placeholder ?? defaultPlaceholder}
+                  value={displayValue}
                   style={{ cursor: "pointer" }}
                 />
               </InputShell>
@@ -110,8 +143,8 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
               )}
             </PopoverWrapper>
 
-            {error ? (
-              <ErrorText>{error}</ErrorText>
+            {errorMessage ? (
+              <ErrorText>{errorMessage}</ErrorText>
             ) : (
               helperText && <HelperText>{helperText}</HelperText>
             )}
