@@ -9,6 +9,7 @@ import {
 import { accountTypeOptions } from "../../schemas/accounts.schema"
 import type { AccountType } from "../../types/account.types"
 import {
+  ErrorText,
   TypeOptionButton,
   TypeOptionIcon,
   TypeOptionLabel,
@@ -34,10 +35,11 @@ export function AccountTypeSelect({
   error,
 }: AccountTypeSelectProps) {
   return (
-    <div>
+    <>
       <TypeSelectGrid>
         {accountTypeOptions.map((option) => {
           const Icon = typeIcons[option.value]
+
           const isSelected = value === option.value
 
           return (
@@ -50,13 +52,14 @@ export function AccountTypeSelect({
               <TypeOptionIcon $selected={isSelected}>
                 <Icon size={20} stroke={1.75} />
               </TypeOptionIcon>
+
               <TypeOptionLabel>{option.label}</TypeOptionLabel>
             </TypeOptionButton>
           )
         })}
       </TypeSelectGrid>
 
-      {error && <span>{error}</span>}
-    </div>
+      {error && <ErrorText>{error}</ErrorText>}
+    </>
   )
 }

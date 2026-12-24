@@ -103,3 +103,8 @@ export const FormError = styled.p`
   border-radius: ${({ theme }) => theme.borderRadius.sm};
   padding: ${({ theme }) => theme.spacing["3"]};
 `
+
+export const ErrorText = styled.span`
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  color: ${({ theme }) => theme.colors.danger};
+`
