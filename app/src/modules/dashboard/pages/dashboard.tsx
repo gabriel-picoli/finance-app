@@ -1,5 +1,7 @@
 "use client"
 
+import { PageHeader } from "@/components/layout/page-header"
+import { formatFullDate } from "@/utils/date.utils"
 import {
   AccountsWidget,
   BalanceOverview,
@@ -18,44 +20,54 @@ import { dashboardMock } from "../mocks/dashboard.mock"
 export default function DashboardPage() {
   const data = dashboardMock
 
+  const userName = "Gabriel"
+  const today = formatFullDate()
+
   return (
-    <DashboardGrid>
-      <MainColumn>
-        <BalanceOverview
-          monthLabel={data.monthLabel}
-          totalBalance={data.totalBalance}
-          cashflow={data.cashflow}
-          kpis={data.kpis}
-        />
+    <>
+      <PageHeader
+        title={`Olá, ${userName}`}
+        subtitle={`${today} · Aqui está o resumo do seu mês`}
+      />
 
-        <MonthlyLimit
-          spent={data.monthlyLimit.spent}
-          limit={data.monthlyLimit.limit}
-        />
-
-        <BottomCardsRow>
-          <CategoryBreakdown categories={data.categories} />
-
-          <PortfolioSummary
-            total={data.portfolio.total}
-            savedPercent={data.portfolio.savedPercent}
-            slices={data.portfolio.slices}
+      <DashboardGrid>
+        <MainColumn>
+          <BalanceOverview
+            monthLabel={data.monthLabel}
+            totalBalance={data.totalBalance}
+            cashflow={data.cashflow}
+            kpis={data.kpis}
           />
 
-          <GoalsTracker goals={data.goals} />
-        </BottomCardsRow>
-      </MainColumn>
+          <MonthlyLimit
+            spent={data.monthlyLimit.spent}
+            limit={data.monthlyLimit.limit}
+          />
 
-      <SideColumn>
-        <AccountsWidget accounts={data.accounts} />
+          <BottomCardsRow>
+            <CategoryBreakdown categories={data.categories} />
 
-        <RecentTransactions
-          transactions={data.recentTransactions}
-          onViewAll={() => {
-            // Navegar para /transactions quando a rota estiver pronta
-          }}
-        />
-      </SideColumn>
-    </DashboardGrid>
+            <PortfolioSummary
+              total={data.portfolio.total}
+              savedPercent={data.portfolio.savedPercent}
+              slices={data.portfolio.slices}
+            />
+
+            <GoalsTracker goals={data.goals} />
+          </BottomCardsRow>
+        </MainColumn>
+
+        <SideColumn>
+          <AccountsWidget accounts={data.accounts} />
+
+          <RecentTransactions
+            transactions={data.recentTransactions}
+            onViewAll={() => {
+              // navegar para /transactions quando a rota estiver pronta
+            }}
+          />
+        </SideColumn>
+      </DashboardGrid>
+    </>
   )
 }

@@ -7,11 +7,14 @@ import { UpdateAccountDTO } from "./dto/update-account.dto"
 export class AccountsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(userId: string, dto: CreateAccountDTO) {
+  async create(userId: string, dto: CreateAccountDTO) {
+    const { initialBalance, ...rest } = dto
+
     return this.prisma.account.create({
       data: {
-        ...dto,
+        ...rest,
         userId,
+        balance: initialBalance ?? 0,
       },
     })
   }

@@ -2,8 +2,9 @@ import styled from "styled-components"
 
 export const ShellContainer = styled.div`
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
   width: 100%;
+  overflow: hidden;
 `
 
 export const ContentColumn = styled.div`
@@ -11,6 +12,7 @@ export const ContentColumn = styled.div`
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   background: ${({ theme }) => theme.colors.surface};
 `
 

@@ -10,7 +10,7 @@ export function AppShell({ children }: PropsWithChildren) {
 
       <ContentColumn>
         <Header />
-        
+
         <MainContent>{children}</MainContent>
       </ContentColumn>
     </ShellContainer>

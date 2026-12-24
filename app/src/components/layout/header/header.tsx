@@ -12,9 +12,12 @@ import {
   IconSettings,
   IconUser,
 } from "@tabler/icons-react"
+import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/button"
 import { Input } from "@/components/form"
+import { useCreateDrawer } from "@/providers/create-drawer"
+import { createActionsByRoute } from "./create-action.config"
 import {
   ActionsGroup,
   Avatar,
@@ -67,6 +70,13 @@ export function Header({
 }: HeaderProps) {
   const [hideValues, setHideValues] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  const pathname = usePathname()
+
+  const { open, close } = useCreateDrawer()
+
+  const action = createActionsByRoute[pathname]
+
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -98,6 +108,12 @@ export function Header({
     callback?.()
   }
 
+  function handleCreateClick() {
+    if (!action) return
+
+    open(action.title, action.render(close))
+  }
+
   return (
     <HeaderContainer>
       <SearchWrapper>
@@ -124,9 +140,10 @@ export function Header({
           <Button
             size="sm"
             leftIcon={<IconPlus stroke={2} />}
-            onClick={onNewTransaction}
+            onClick={handleCreateClick}
+            disabled={!action}
           >
-            Nova transação
+            {action?.label ?? "Nova transação"}
           </Button>
         </UtilityGroup>
 

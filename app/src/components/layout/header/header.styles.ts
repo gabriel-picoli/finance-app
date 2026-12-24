@@ -5,8 +5,8 @@ export const HeaderContainer = styled.header`
   align-items: center;
   justify-content: space-between;
   gap: ${({ theme }) => theme.spacing["6"]};
-  padding: ${({ theme }) => theme.spacing["5"]} ${({ theme }) => theme.spacing["8"]}
-    ${({ theme }) => theme.spacing["3"]};
+  padding: ${({ theme }) => theme.spacing["6"]} ${({ theme }) => theme.spacing["8"]}
+    ${({ theme }) => theme.spacing["8"]};
   background: transparent;
 `
 
