@@ -1,4 +1,10 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator"
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from "class-validator"
 import { AccountType } from "../../generated/prisma/enums"
 
 export class CreateAccountDTO {
@@ -16,4 +22,8 @@ export class CreateAccountDTO {
   @IsOptional()
   @IsString()
   color?: string
+
+  @IsOptional()
+  @IsNumber()
+  initialBalance?: number
 }
