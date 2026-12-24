@@ -13,6 +13,7 @@ type EmptyStateProps = {
   title: string
   description?: string
   action?: ReactNode
+  className?: string
 }
 
 export function EmptyState({
@@ -20,10 +21,13 @@ export function EmptyState({
   title,
   description,
   action,
+  className,
 }: EmptyStateProps) {
   return (
-    <Container>
-      <IllustrationWrapper>{illustration}</IllustrationWrapper>
+    <Container className={className} role="status" aria-live="polite">
+      <IllustrationWrapper aria-hidden="true">
+        {illustration}
+      </IllustrationWrapper>
 
       <TextWrapper>
         <Title>{title}</Title>
