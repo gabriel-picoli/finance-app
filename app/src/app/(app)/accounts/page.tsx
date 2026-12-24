@@ -1,3 +1,3 @@
-import AccountsPage from "@/modules/pages/accounts"
+import AccountsPage from "@/modules/accounts/pages/accounts"
 
 export default AccountsPage

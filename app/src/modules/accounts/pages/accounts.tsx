@@ -2,17 +2,11 @@
 
 import Image from "next/image"
 import { EmptyState } from "@/components/empty-state"
+import { PageHeader } from "@/components/layout/page-header"
 import { formatCurrency } from "@/utils/currency.utils"
-import { AccountCard } from "../accounts/components/account-card"
-import { useAccountsQuery } from "../accounts/queries/accounts.queries"
-import {
-  AccountsGrid,
-  LoadingState,
-  PageHeader,
-  PageSubtitle,
-  PageTitle,
-  TotalBadge,
-} from "./accounts-page.styles"
+import { AccountCard } from "../components/account-card"
+import { useAccountsQuery } from "../queries/accounts.queries"
+import { AccountsGrid, LoadingState, TotalBadge } from "./accounts-page.styles"
 
 export default function AccountsPage() {
   const { data: accounts, isLoading } = useAccountsQuery()
@@ -21,20 +15,17 @@ export default function AccountsPage() {
     accounts?.reduce((sum, account) => sum + account.balance, 0) ?? 0
 
   return (
-    <div>
-      <PageHeader>
-        <div>
-          <PageTitle>Contas e caixinhas</PageTitle>
-
-          <PageSubtitle>
-            Acompanhe onde seu dinheiro está, banco por banco.
-          </PageSubtitle>
-        </div>
-
-        {accounts && accounts.length > 0 && (
-          <TotalBadge>Patrimônio total: {formatCurrency(total)}</TotalBadge>
-        )}
-      </PageHeader>
+    <>
+      <PageHeader
+        title="Contas e caixinhas"
+        subtitle="Acompanhe onde seu dinheiro está, banco por banco."
+        actions={
+          accounts &&
+          accounts.length > 0 && (
+            <TotalBadge>Patrimônio total: {formatCurrency(total)}</TotalBadge>
+          )
+        }
+      />
 
       {isLoading && <LoadingState>Carregando contas...</LoadingState>}
 
@@ -60,6 +51,6 @@ export default function AccountsPage() {
           ))}
         </AccountsGrid>
       )}
-    </div>
+    </>
   )
 }
