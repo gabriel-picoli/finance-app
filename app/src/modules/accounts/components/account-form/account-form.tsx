@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form"
 import { isApiError } from "@/api"
 import { Button } from "@/components/button"
 import { Input } from "@/components/form"
+import { CurrencyInput } from "@/components/form/currency-input"
 import {
   useCreateAccountMutation,
   useUpdateAccountMutation,
@@ -80,18 +81,17 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
       />
 
       {!isEditing && (
-        <Input
+        <CurrencyInput
           label="Saldo inicial (opcional)"
-          type="number"
-          step="0.01"
-          placeholder="0,00"
+          name="initialBalance"
+          control={control}
           error={errors.initialBalance?.message}
-          {...register("initialBalance", { valueAsNumber: true })}
         />
       )}
 
       <FieldGroup>
         <FieldGroupLabel>Tipo de conta</FieldGroupLabel>
+
         <Controller
           control={control}
           name="type"
@@ -107,6 +107,7 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
 
       <FieldGroup>
         <FieldGroupLabel>Cor</FieldGroupLabel>
+
         <Controller
           control={control}
           name="color"
