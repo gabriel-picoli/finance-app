@@ -19,7 +19,7 @@ export const TypeOption = styled.button<{
   $variant: TransactionType
 }>`
   padding: ${({ theme }) => theme.spacing["2"]} ${({ theme }) => theme.spacing["3"]};
-  border-radius: ${({ theme }) => theme.borderRadius.md};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
   border: 1px solid ${({ theme }) => theme.colors.border};
   background: ${({ theme }) => theme.colors.surfaceElevated};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
@@ -29,7 +29,10 @@ export const TypeOption = styled.button<{
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 
   ${({ $selected, $variant, theme }) => {
-    const color = $variant === "INCOME" ? "#10B981" : theme.colors.danger
+    const color =
+      $variant === "INCOME"
+        ? theme.colors.transaction.INCOME.color
+        : theme.colors.transaction.EXPENSE.color
 
     return (
       $selected &&

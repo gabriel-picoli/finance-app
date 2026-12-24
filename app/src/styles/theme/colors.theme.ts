@@ -1,37 +1,52 @@
 export const colors = {
   background: "#ffffff",
-  surface: "#f1f1f3",
+  surface: "#f3f4f6",
   surfaceElevated: "#ffffff",
 
   primary: "#8a05be",
   primaryHover: "#7004a3",
 
   success: "#16a34a",
-  danger: "#dc2626",
-  warning: "#ca8a04",
+  danger: "#e11d48",
+  warning: "#d97706",
   info: "#2563eb",
 
   text: "#171717",
-  textMuted: "#6b6b6b",
+  textMuted: "#64748b",
   textDisabled: "#a3a3a3",
   transparent: "transparent",
 
-  border: "#e5e5e5",
-  borderHover: "#d4d4d4",
+  border: "#e2e8f0",
+  borderHover: "#cbd5e1",
+
+  transaction: {
+    INCOME: {
+      color: "#16a34a",
+      soft: "#dcfce7",
+    },
+    EXPENSE: {
+      color: "#e11d48",
+      soft: "#ffe4e6",
+    },
+    INVESTMENT: {
+      color: "#7c3aed",
+      soft: "#ede9fe",
+    },
+  },
 
   chart: {
     income: "#16a34a",
-    expense: "#dc2626",
-    saved: "#8a05be",
-    grid: "#e5e5e5",
-    cursor: "#f1f1f3",
+    expense: "#e11d48",
+    saved: "#7c3aed",
+    grid: "#e2e8f0",
+    cursor: "#f1f5f9",
     palette: {
       violet: "#7c3aed",
-      green: "#10b981",
+      green: "#16a34a",
       amber: "#f59e0b",
-      blue: "#3b82f6",
+      blue: "#2563eb",
       pink: "#ec4899",
-      slate: "#94a3b8",
+      slate: "#64748b",
       orange: "#f97316",
     },
   },

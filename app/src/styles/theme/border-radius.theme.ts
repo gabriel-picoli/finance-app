@@ -5,5 +5,5 @@ export const borderRadius = {
   md: "10px",
   lg: "16px",
   xl: "24px",
-  full: "9999px",
+  full: "999px",
 } as const
