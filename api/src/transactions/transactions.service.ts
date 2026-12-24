@@ -38,6 +38,21 @@ export class TransactionsService {
 
     return category
   }
+  // garante que a forma de pagamento realmente eh do usuario logado
+  private async ensurePaymentMethodOwnership(
+    userId: string,
+    paymentMethodId: string,
+  ) {
+    const paymentMethod = await this.prisma.paymentMethod.findFirst({
+      where: { id: paymentMethodId, userId },
+    })
+
+    if (!paymentMethod) {
+      throw new BadRequestException("Invalid payment method.")
+    }
+
+    return paymentMethod
+  }
 
   // centraliza regra de INCOME somar e EXPENSE subtrair
   private balanceDelta(type: TransactionType, amount: number) {
@@ -46,17 +61,21 @@ export class TransactionsService {
 
   async create(userId: string, dto: CreateTransactionDTO) {
     await this.ensureAccountOwnership(userId, dto.accountId)
-
     await this.ensureCategoryOwnership(userId, dto.categoryId)
+    await this.ensurePaymentMethodOwnership(userId, dto.paymentMethodId)
 
-    // tudo dentro desse bloco eh uma operaçao ATOMICA: ou tudo funciona, ou nao acontece nada
+    const necessity =
+      dto.type === TransactionType.EXPENSE ? (dto.necessity ?? null) : null
+
     return this.prisma.$transaction(async (tx) => {
       const transaction = await tx.transaction.create({
         data: {
           userId,
           accountId: dto.accountId,
           categoryId: dto.categoryId,
+          paymentMethodId: dto.paymentMethodId,
           type: dto.type,
+          necessity,
           description: dto.description,
           amount: dto.amount,
           date: new Date(dto.date),
@@ -108,6 +127,19 @@ export class TransactionsService {
       await this.ensureCategoryOwnership(userId, dto.categoryId)
     }
 
+    if (dto.paymentMethodId) {
+      await this.ensurePaymentMethodOwnership(userId, dto.paymentMethodId)
+    }
+
+    const nextType = dto.type ?? existing.type
+
+    const nextNecessity =
+      nextType === TransactionType.EXPENSE
+        ? dto.necessity !== undefined
+          ? dto.necessity
+          : existing.necessity
+        : null
+
     // tudo dentro desse bloco eh uma operaçao ATOMICA: ou tudo funciona, ou nao acontece nada
     return this.prisma.$transaction(async (tx) => {
       await tx.account.update({
@@ -127,7 +159,9 @@ export class TransactionsService {
         data: {
           accountId: dto.accountId,
           categoryId: dto.categoryId,
+          paymentMethodId: dto.paymentMethodId,
           type: dto.type,
+          necessity: nextNecessity,
           description: dto.description,
           amount: dto.amount,
           date: dto.date ? new Date(dto.date) : undefined,

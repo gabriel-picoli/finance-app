@@ -3,12 +3,13 @@ import {
   IsEnum,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
   IsUUID,
 } from "class-validator"
 
-import { TransactionType } from "../../generated/prisma/enums"
+import { ExpenseNecessity, TransactionType } from "../../generated/prisma/enums"
 
 export class CreateTransactionDTO {
   @IsUUID()
@@ -17,8 +18,15 @@ export class CreateTransactionDTO {
   @IsUUID()
   categoryId: string
 
+  @IsUUID()
+  paymentMethodId: string
+
   @IsEnum(TransactionType)
   type: TransactionType
+
+  @IsOptional()
+  @IsEnum(ExpenseNecessity)
+  necessity?: ExpenseNecessity
 
   @IsString()
   @IsNotEmpty()
