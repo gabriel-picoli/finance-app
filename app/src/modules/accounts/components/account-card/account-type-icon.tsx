@@ -4,6 +4,7 @@ import {
   IconChartLine,
   IconPigMoney,
 } from "@tabler/icons-react"
+
 import type { AccountType } from "../../types/account.types"
 
 const typeIcons: Record<AccountType, typeof IconBuildingBank> = {

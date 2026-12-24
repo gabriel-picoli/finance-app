@@ -3,6 +3,7 @@
 import { IconX } from "@tabler/icons-react"
 import { type PropsWithChildren, useEffect, useState } from "react"
 import { createPortal } from "react-dom"
+
 import {
   CloseButton,
   Overlay,
@@ -60,7 +61,7 @@ export function Drawer({ isOpen, title, onClose, children }: DrawerProps) {
       <Panel $closing={isClosing} role="dialog" aria-modal="true">
         <PanelHeader>
           <PanelTitle>{title}</PanelTitle>
-          
+
           <CloseButton type="button" onClick={onClose} aria-label="Fechar">
             <IconX size={18} />
           </CloseButton>

@@ -5,7 +5,9 @@ import {
   IconArrowUpRight,
   IconTrendingUp,
 } from "@tabler/icons-react"
+
 import { formatCurrency } from "@/utils/currency.utils"
+
 import type { RecentTransaction } from "../../types/dashboard.types"
 import { CardHeader, CardSubtitle, CardTitle, DashboardCard } from "../layout"
 import {

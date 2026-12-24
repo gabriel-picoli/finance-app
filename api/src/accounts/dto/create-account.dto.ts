@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator"
+
 import { AccountType } from "../../generated/prisma/enums"
 
 export class CreateAccountDTO {

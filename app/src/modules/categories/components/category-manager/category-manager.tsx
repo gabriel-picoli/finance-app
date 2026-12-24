@@ -1,7 +1,9 @@
 "use client"
 
 import { IconEdit, IconPlus, IconTrash } from "@tabler/icons-react"
+
 import { useCreateDrawer } from "@/providers/create-drawer"
+
 import { useDeleteCategoryMutation } from "../../queries/categories.mutations"
 import { useCategoriesQuery } from "../../queries/categories.queries"
 import type { Category } from "../../types/category.types"

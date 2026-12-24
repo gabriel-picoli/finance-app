@@ -1,4 +1,5 @@
 import styled from "styled-components"
+
 import type { TransactionType } from "../../types/dashboard.types"
 
 export const TransactionsList = styled.div`

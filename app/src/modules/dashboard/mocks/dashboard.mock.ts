@@ -1,4 +1,5 @@
 import { colors } from "@/styles/theme/colors.theme"
+
 import type { DashboardSummary } from "../types/dashboard.types"
 
 export const dashboardMock: DashboardSummary = {

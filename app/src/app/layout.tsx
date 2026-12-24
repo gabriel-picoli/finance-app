@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Sora } from "next/font/google"
 import { ReactNode } from "react"
+
 import { QueryProvider } from "@/providers/QueryProvider"
 import StyledComponentsRegistry from "@/styles/registry"
 

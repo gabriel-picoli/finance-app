@@ -4,9 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { IconAt, IconLock, IconUser } from "@tabler/icons-react"
 import Link from "next/link"
 import { useForm } from "react-hook-form"
+
 import { isApiError } from "@/api"
 import { Button } from "@/components/button"
 import { Input } from "@/components/form"
+
 import { useRegisterMutation } from "../../../queries/auth.mutations"
 import {
   type RegisterFormValues,

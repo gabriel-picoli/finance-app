@@ -10,7 +10,9 @@ import {
   YAxis,
 } from "recharts"
 import { useTheme } from "styled-components"
+
 import { formatCurrency } from "@/utils/currency.utils"
+
 import type { CashflowPoint, DashboardKpi } from "../../types/dashboard.types"
 import { CardSubtitle, DashboardCard } from "../layout"
 import {
@@ -47,7 +49,7 @@ export function BalanceOverview({
   kpis,
 }: BalanceOverviewProps) {
   const theme = useTheme()
-  
+
   const kpiItems = [
     {
       ...kpis.income,

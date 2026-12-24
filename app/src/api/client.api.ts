@@ -1,4 +1,5 @@
 import axios, { type AxiosError } from "axios"
+
 import { type ApiErrorResponse, createApiError } from "./errors.api"
 
 export const apiClient = axios.create({
