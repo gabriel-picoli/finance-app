@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form"
 
 import { isApiError } from "@/api"
 import { Button } from "@/components/button"
+import { DrawerFooter } from "@/components/drawer"
 import { Input } from "@/components/form"
 
 import {
@@ -60,41 +61,50 @@ export function CategoryForm({ category, onSuccess }: CategoryFormProps) {
   }
 
   return (
-    <FormContainer onSubmit={handleSubmit(onSubmit)}>
-      <Input
-        label="Nome da categoria"
-        placeholder="Ex: Alimentação"
-        error={errors.name?.message}
-        {...register("name")}
-      />
+    <>
+      <FormContainer id="category-form" onSubmit={handleSubmit(onSubmit)}>
+        <Input
+          label="Nome da categoria"
+          placeholder="Ex: Alimentação"
+          error={errors.name?.message}
+          {...register("name")}
+        />
 
-      <Controller
-        control={control}
-        name="type"
-        render={({ field }) => (
-          <TypeOptionsRow>
-            {transactionTypeOptions.map((option) => (
-              <TypeOption
-                key={option.value}
-                type="button"
-                $selected={field.value === option.value}
-                $variant={option.value}
-                onClick={() => field.onChange(option.value)}
-              >
-                {option.label}
-              </TypeOption>
-            ))}
-          </TypeOptionsRow>
+        <Controller
+          control={control}
+          name="type"
+          render={({ field }) => (
+            <TypeOptionsRow>
+              {transactionTypeOptions.map((option) => (
+                <TypeOption
+                  key={option.value}
+                  type="button"
+                  $selected={field.value === option.value}
+                  $variant={option.value}
+                  onClick={() => field.onChange(option.value)}
+                >
+                  {option.label}
+                </TypeOption>
+              ))}
+            </TypeOptionsRow>
+          )}
+        />
+
+        {mutation.isError && isApiError(mutation.error) && (
+          <FormError>{mutation.error.message}</FormError>
         )}
-      />
+      </FormContainer>
 
-      {mutation.isError && isApiError(mutation.error) && (
-        <FormError>{mutation.error.message}</FormError>
-      )}
-
-      <Button type="submit" fullWidth isLoading={mutation.isPending}>
-        {isEditing ? "Salvar alterações" : "Criar categoria"}
-      </Button>
-    </FormContainer>
+      <DrawerFooter>
+        <Button
+          type="submit"
+          form="category-form"
+          fullWidth
+          isLoading={mutation.isPending}
+        >
+          {isEditing ? "Salvar alterações" : "Criar categoria"}
+        </Button>
+      </DrawerFooter>
+    </>
   )
 }

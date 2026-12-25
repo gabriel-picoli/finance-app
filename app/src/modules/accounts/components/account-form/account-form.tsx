@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form"
 
 import { isApiError } from "@/api"
 import { Button } from "@/components/button"
+import { DrawerFooter } from "@/components/drawer"
 import { Input } from "@/components/form"
 import { CurrencyInput } from "@/components/form/currency-input"
 
@@ -25,7 +26,6 @@ import {
   FieldGroupLabel,
   FormContainer,
   FormError,
-  FormFooter,
 } from "./account-form.styles"
 import { AccountTypeSelect } from "./account-type-select"
 
@@ -67,78 +67,85 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
   }
 
   return (
-    <FormContainer onSubmit={handleSubmit(onSubmit)}>
-      <Input
-        label="Nome da conta"
-        placeholder="Ex: Reserva de emergência"
-        error={errors.name?.message}
-        {...register("name")}
-      />
-
-      <Input
-        label="Instituição"
-        placeholder="Ex: Nubank"
-        error={errors.institution?.message}
-        {...register("institution")}
-      />
-
-      {!isEditing && (
-        <CurrencyInput
-          label="Saldo inicial (opcional)"
-          name="initialBalance"
-          control={control}
-          error={errors.initialBalance?.message}
+    <>
+      <FormContainer id="account-form" onSubmit={handleSubmit(onSubmit)}>
+        <Input
+          label="Nome da conta"
+          placeholder="Ex: Reserva de emergência"
+          error={errors.name?.message}
+          {...register("name")}
         />
-      )}
 
-      <FieldGroup>
-        <FieldGroupLabel>Tipo de conta</FieldGroupLabel>
-
-        <Controller
-          control={control}
-          name="type"
-          render={({ field }) => (
-            <AccountTypeSelect
-              value={field.value}
-              onChange={field.onChange}
-              error={errors.type?.message}
-            />
-          )}
+        <Input
+          label="Instituição"
+          placeholder="Ex: Nubank"
+          error={errors.institution?.message}
+          {...register("institution")}
         />
-      </FieldGroup>
 
-      <FieldGroup>
-        <FieldGroupLabel>Cor</FieldGroupLabel>
+        {!isEditing && (
+          <CurrencyInput
+            label="Saldo inicial (opcional)"
+            name="initialBalance"
+            control={control}
+            error={errors.initialBalance?.message}
+          />
+        )}
 
-        <Controller
-          control={control}
-          name="color"
-          render={({ field }) => (
-            <ColorSwatchGrid>
-              {accountColorPalette.map((color) => (
-                <ColorSwatch
-                  key={color}
-                  type="button"
-                  $color={color}
-                  $selected={field.value === color}
-                  onClick={() => field.onChange(color)}
-                  aria-label={`Selecionar cor ${color}`}
-                />
-              ))}
-            </ColorSwatchGrid>
-          )}
-        />
-      </FieldGroup>
+        <FieldGroup>
+          <FieldGroupLabel>Tipo de conta</FieldGroupLabel>
 
-      {mutation.isError && isApiError(mutation.error) && (
-        <FormError>{mutation.error.message}</FormError>
-      )}
+          <Controller
+            control={control}
+            name="type"
+            render={({ field }) => (
+              <AccountTypeSelect
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.type?.message}
+              />
+            )}
+          />
+        </FieldGroup>
 
-      <FormFooter>
-        <Button type="submit" fullWidth isLoading={mutation.isPending}>
+        <FieldGroup>
+          <FieldGroupLabel>Cor</FieldGroupLabel>
+
+          <Controller
+            control={control}
+            name="color"
+            render={({ field }) => (
+              <ColorSwatchGrid>
+                {accountColorPalette.map((color) => (
+                  <ColorSwatch
+                    key={color}
+                    type="button"
+                    $color={color}
+                    $selected={field.value === color}
+                    onClick={() => field.onChange(color)}
+                    aria-label={`Selecionar cor ${color}`}
+                  />
+                ))}
+              </ColorSwatchGrid>
+            )}
+          />
+        </FieldGroup>
+
+        {mutation.isError && isApiError(mutation.error) && (
+          <FormError>{mutation.error.message}</FormError>
+        )}
+      </FormContainer>
+
+      <DrawerFooter>
+        <Button
+          type="submit"
+          form="account-form"
+          fullWidth
+          isLoading={mutation.isPending}
+        >
           {isEditing ? "Salvar alterações" : "Criar conta"}
         </Button>
-      </FormFooter>
-    </FormContainer>
+      </DrawerFooter>
+    </>
   )
 }

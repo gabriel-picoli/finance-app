@@ -1,13 +1,15 @@
 import type { TransactionType } from "../../categories/types/category.types"
 
-export type { TransactionType }
+export type TransactionNecessity = "ESSENTIAL" | "NON_ESSENTIAL"
 
 export type Transaction = {
   id: string
   userId: string
   accountId: string
   categoryId: string
+  paymentMethodId: string
   type: TransactionType
+  necessity: TransactionNecessity | null
   description: string
   amount: number
   date: string
@@ -19,17 +21,16 @@ export type Transaction = {
     institution: string
     color: string | null
   }
-  category?: {
-    id: string
-    name: string
-    type: TransactionType
-  }
+  category: { id: string; name: string; type: TransactionType }
+  paymentMethod: { id: string; name: string }
 }
 
 export type CreateTransactionInput = {
   accountId: string
   categoryId: string
+  paymentMethodId: string
   type: TransactionType
+  necessity?: TransactionNecessity
   description: string
   amount: number
   date: string

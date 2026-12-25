@@ -79,6 +79,17 @@ export const CloseButton = styled.button`
 
 export const PanelBody = styled.div`
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: ${({ theme }) => theme.spacing["5"]};
+`
+
+export const PanelFooter = styled.div`
+  flex: none;
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  padding: ${({ theme }) => theme.spacing["5"]};
+
+  &:empty {
+    display: none;
+  }
 `

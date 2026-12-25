@@ -89,12 +89,6 @@ export const ColorSwatch = styled.button<{
     `}
 `
 
-export const FormFooter = styled.div`
-  display: flex;
-  gap: ${({ theme }) => theme.spacing["3"]};
-  padding-top: ${({ theme }) => theme.spacing["3"]};
-`
-
 export const FormError = styled.p`
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   color: ${({ theme }) => theme.colors.danger};

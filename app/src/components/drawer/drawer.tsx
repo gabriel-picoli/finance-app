@@ -1,7 +1,13 @@
 "use client"
 
 import { IconX } from "@tabler/icons-react"
-import { type PropsWithChildren, useEffect, useState } from "react"
+import {
+  createContext,
+  type PropsWithChildren,
+  useContext,
+  useEffect,
+  useState,
+} from "react"
 import { createPortal } from "react-dom"
 
 import {
@@ -9,9 +15,12 @@ import {
   Overlay,
   Panel,
   PanelBody,
+  PanelFooter,
   PanelHeader,
   PanelTitle,
 } from "./drawer.styles"
+
+const DrawerFooterContext = createContext<HTMLElement | null>(null)
 
 type DrawerProps = PropsWithChildren<{
   isOpen: boolean
@@ -22,6 +31,9 @@ type DrawerProps = PropsWithChildren<{
 export function Drawer({ isOpen, title, onClose, children }: DrawerProps) {
   const [shouldRender, setShouldRender] = useState(isOpen)
   const [isClosing, setIsClosing] = useState(false)
+  const [footerElement, setFooterElement] = useState<HTMLDivElement | null>(
+    null,
+  )
 
   useEffect(() => {
     if (isOpen) {
@@ -67,9 +79,20 @@ export function Drawer({ isOpen, title, onClose, children }: DrawerProps) {
           </CloseButton>
         </PanelHeader>
 
-        <PanelBody>{children}</PanelBody>
+        <DrawerFooterContext.Provider value={footerElement}>
+          <PanelBody>{children}</PanelBody>
+          <PanelFooter ref={setFooterElement} />
+        </DrawerFooterContext.Provider>
       </Panel>
     </>,
     document.body,
   )
+}
+
+export function DrawerFooter({ children }: PropsWithChildren) {
+  const target = useContext(DrawerFooterContext)
+
+  if (!target) return null
+
+  return createPortal(children, target)
 }

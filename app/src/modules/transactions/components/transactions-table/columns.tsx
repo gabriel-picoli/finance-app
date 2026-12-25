@@ -66,6 +66,15 @@ export function buildColumns({
       ),
     },
     {
+      accessorKey: "paymentMethod",
+      header: "Pagamento",
+      cell: ({ row }) => (
+        <DescriptionCell>
+          {row.original.paymentMethod?.name ?? "—"}
+        </DescriptionCell>
+      ),
+    },
+    {
       accessorKey: "amount",
       header: "Valor",
       cell: ({ row }) => (

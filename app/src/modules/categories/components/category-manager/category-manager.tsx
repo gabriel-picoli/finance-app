@@ -1,10 +1,11 @@
 "use client"
 
-import { IconPlus } from "@tabler/icons-react"
 import { useTheme } from "styled-components"
 
 import { Button } from "@/components/button"
+import { DrawerFooter } from "@/components/drawer"
 import { GroupedList } from "@/components/grouped-list"
+import { SettingsManager } from "@/modules/settings/components/settings-manager/settings-manager"
 import { useCreateDrawer } from "@/providers/create-drawer"
 
 import { useDeleteCategoryMutation } from "../../queries/categories.mutations"
@@ -33,7 +34,7 @@ export function CategoryManager() {
       .map((c) => ({ ...c, label: c.name })) ?? []
 
   function handleBackToManager() {
-    open("Categorias", <CategoryManager />)
+    open("Categorias", <SettingsManager />)
   }
 
   function handleCreate() {
@@ -48,36 +49,34 @@ export function CategoryManager() {
   }
 
   return (
-    <Container>
-      <Button
-        variant="secondary"
-        size="sm"
-        type="button"
-        onClick={handleCreate}
-      >
-        <IconPlus size={16} stroke={2} />
-        Nova categoria
-      </Button>
+    <>
+      <Container>
+        <GroupedList
+          title="Entradas"
+          dotColor={theme.colors.transaction.INCOME.color}
+          items={incomeCategories}
+          emptyMessage="Nenhuma categoria cadastrada."
+          confirmDeleteText="Remover esta categoria?"
+          onEdit={handleEdit}
+          onDelete={(category) => deleteMutation.mutate(category.id)}
+        />
 
-      <GroupedList
-        title="Entradas"
-        dotColor={theme.colors.transaction.INCOME.color}
-        items={incomeCategories}
-        emptyMessage="Nenhuma categoria cadastrada."
-        confirmDeleteText="Remover esta categoria?"
-        onEdit={handleEdit}
-        onDelete={(category) => deleteMutation.mutate(category.id)}
-      />
+        <GroupedList
+          title="Saídas"
+          dotColor={theme.colors.transaction.EXPENSE.color}
+          items={expenseCategories}
+          emptyMessage="Nenhuma categoria cadastrada."
+          confirmDeleteText="Remover esta categoria?"
+          onEdit={handleEdit}
+          onDelete={(category) => deleteMutation.mutate(category.id)}
+        />
+      </Container>
 
-      <GroupedList
-        title="Saídas"
-        dotColor={theme.colors.transaction.EXPENSE.color}
-        items={expenseCategories}
-        emptyMessage="Nenhuma categoria cadastrada."
-        confirmDeleteText="Remover esta categoria?"
-        onEdit={handleEdit}
-        onDelete={(category) => deleteMutation.mutate(category.id)}
-      />
-    </Container>
+      <DrawerFooter>
+        <Button type="button" onClick={handleCreate} fullWidth>
+          Nova categoria
+        </Button>
+      </DrawerFooter>
+    </>
   )
 }

@@ -1,6 +1,8 @@
-import styled, { css } from "styled-components"
+import styled, { css, DefaultTheme } from "styled-components"
 
-import type { TransactionType } from "../../types/transaction.types"
+import { TransactionType } from "@/modules/categories/types/category.types"
+
+type OptionVariant = TransactionType | "ESSENTIAL" | "NON_ESSENTIAL"
 
 export const FormContainer = styled.form`
   display: flex;
@@ -14,12 +16,25 @@ export const TypeOptionsRow = styled.div`
   gap: ${({ theme }) => theme.spacing["2"]};
 `
 
+function getVariantColor(variant: OptionVariant, theme: DefaultTheme) {
+  switch (variant) {
+    case "INCOME":
+      return theme.colors.transaction.INCOME.color
+    case "EXPENSE":
+      return theme.colors.transaction.EXPENSE.color
+    case "ESSENTIAL":
+      return theme.colors.chart.palette.amber
+    case "NON_ESSENTIAL":
+      return theme.colors.chart.palette.slate
+  }
+}
+
 export const TypeOption = styled.button<{
   $selected: boolean
-  $variant: TransactionType
+  $variant: OptionVariant
 }>`
   padding: ${({ theme }) => theme.spacing["2"]} ${({ theme }) => theme.spacing["3"]};
-  border-radius: ${({ theme }) => theme.borderRadius.md};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
   border: 1px solid ${({ theme }) => theme.colors.border};
   background: ${({ theme }) => theme.colors.surfaceElevated};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
@@ -29,10 +44,7 @@ export const TypeOption = styled.button<{
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 
   ${({ $selected, $variant, theme }) => {
-    const color =
-      $variant === "INCOME"
-        ? theme.colors.transaction.INCOME.color
-        : theme.colors.transaction.EXPENSE.color
+    const color = getVariantColor($variant, theme)
 
     return (
       $selected &&
