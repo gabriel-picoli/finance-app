@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
+
 import { PrismaService } from "../prisma/prisma.service"
 import { CreateCategoryDTO } from "./dto/create-category.dto"
 import { UpdateCategoryDTO } from "./dto/update-category.dto"

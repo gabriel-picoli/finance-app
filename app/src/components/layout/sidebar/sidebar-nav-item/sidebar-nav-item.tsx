@@ -1,6 +1,7 @@
 "use client"
 
 import { usePathname } from "next/navigation"
+
 import type { sidebarNavItems } from "../sidebar.config"
 import { IconWrapper, Label, NavItem } from "./sidebar-nav-item.styles"
 

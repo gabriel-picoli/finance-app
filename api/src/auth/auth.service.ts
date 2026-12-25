@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common"
 import { JwtService } from "@nestjs/jwt"
 import * as bcrypt from "bcrypt"
+
 import { PrismaService } from "../prisma/prisma.service"
 import type { LoginDTO } from "./dto/login.dto"
 import type { RegisterDTO } from "./dto/register.dto"

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+
 import { accountsService } from "../services/accounts.service"
 import { accountsKeys } from "./accounts.keys"
 

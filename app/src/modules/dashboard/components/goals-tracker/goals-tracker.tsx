@@ -1,6 +1,7 @@
 "use client"
 
 import { formatCurrency } from "@/utils/currency.utils"
+
 import type { GoalItem } from "../../types/dashboard.types"
 import { CardHeader, CardSubtitle, CardTitle, DashboardCard } from "../layout"
 import {

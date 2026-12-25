@@ -1,1 +1,1 @@
-export { Drawer } from "./drawer"
+export { Drawer, DrawerFooter } from "./drawer"

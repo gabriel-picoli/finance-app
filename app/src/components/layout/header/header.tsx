@@ -14,9 +14,11 @@ import {
 } from "@tabler/icons-react"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+
 import { Button } from "@/components/button"
 import { Input } from "@/components/form"
 import { useCreateDrawer } from "@/providers/create-drawer"
+
 import { createActionsByRoute } from "./create-action.config"
 import {
   ActionsGroup,
@@ -122,7 +124,7 @@ export function Header({
           type="search"
           fieldSize="sm"
           placeholder="Buscar..."
-          leftIcon={<IconSearch stroke={1.75} />}
+          leftIcon={<IconSearch />}
         />
       </SearchWrapper>
 
@@ -139,7 +141,7 @@ export function Header({
 
           <Button
             size="sm"
-            leftIcon={<IconPlus stroke={2} />}
+            leftIcon={<IconPlus  />}
             onClick={handleCreateClick}
             disabled={!action}
           >
@@ -165,7 +167,7 @@ export function Header({
             </UserInfo>
 
             <ChevronIcon $open={isMenuOpen}>
-              <IconChevronDown size={15} stroke={1.75} />
+              <IconChevronDown size={15} />
             </ChevronIcon>
           </UserCard>
 
@@ -181,7 +183,7 @@ export function Header({
                 role="menuitem"
                 onClick={() => handleMenuAction(onProfile)}
               >
-                <IconUser size={16} stroke={1.75} />
+                <IconUser size={16} />
                 Meu perfil
               </DropdownItem>
 
@@ -190,7 +192,7 @@ export function Header({
                 role="menuitem"
                 onClick={() => handleMenuAction(onAccounts)}
               >
-                <IconCreditCard size={16} stroke={1.75} />
+                <IconCreditCard size={16} />
                 Contas e cartões
               </DropdownItem>
 
@@ -199,7 +201,7 @@ export function Header({
                 role="menuitem"
                 onClick={() => handleMenuAction(onSettings)}
               >
-                <IconSettings size={16} stroke={1.75} />
+                <IconSettings size={16} />
                 Configurações
               </DropdownItem>
 
@@ -208,7 +210,7 @@ export function Header({
                 role="menuitem"
                 onClick={() => handleMenuAction(onHelp)}
               >
-                <IconHelpCircle size={16} stroke={1.75} />
+                <IconHelpCircle size={16} />
                 Ajuda
               </DropdownItem>
 
@@ -220,7 +222,7 @@ export function Header({
                 $danger
                 onClick={() => handleMenuAction(onLogout)}
               >
-                <IconLogout size={16} stroke={1.75} />
+                <IconLogout size={16} />
                 Sair
               </DropdownItem>
             </DropdownMenu>

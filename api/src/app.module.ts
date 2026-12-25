@@ -1,10 +1,12 @@
 import { Module } from "@nestjs/common"
 import { ConfigModule } from "@nestjs/config"
+
 import { AccountsController } from "./accounts/accounts.controller"
 import { AccountsModule } from "./accounts/accounts.module"
 import { AccountsService } from "./accounts/accounts.service"
 import { AuthModule } from "./auth/auth.module"
 import { CategoriesModule } from "./categories/categories.module"
+import { PaymentMethodsModule } from "./payment-methods/payment-methods.module"
 import { PrismaModule } from "./prisma/prisma.module"
 import { TransactionsModule } from "./transactions/transactions.module"
 
@@ -16,6 +18,7 @@ import { TransactionsModule } from "./transactions/transactions.module"
     AccountsModule,
     CategoriesModule,
     TransactionsModule,
+    PaymentMethodsModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],

@@ -1,7 +1,7 @@
 import {
+  IconCashBanknoteDollar,
   IconChartPie,
   IconLayoutDashboard,
-  IconReceipt2,
   IconWallet,
 } from "@tabler/icons-react"
 
@@ -12,9 +12,9 @@ export const sidebarNavItems = [
     icon: IconLayoutDashboard,
   },
   {
-    label: "Fluxo de caixa",
-    href: "/cash-flow",
-    icon: IconReceipt2,
+    label: "Transações",
+    href: "/transactions",
+    icon: IconCashBanknoteDollar,
   },
   {
     label: "Contas e caixinhas",

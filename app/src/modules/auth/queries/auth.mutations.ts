@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
+
 import { authService } from "../services/auth.service"
 import type { LoginInput, RegisterInput } from "../types/auth.types"
 import { authKeys } from "./auth.keys"

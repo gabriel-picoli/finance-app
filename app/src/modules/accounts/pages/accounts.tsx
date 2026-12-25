@@ -1,9 +1,11 @@
 "use client"
 
 import Image from "next/image"
+
 import { EmptyState } from "@/components/empty-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { formatCurrency } from "@/utils/currency.utils"
+
 import { AccountCard } from "../components/account-card"
 import { useAccountsQuery } from "../queries/accounts.queries"
 import { AccountsGrid, LoadingState, TotalBadge } from "./accounts-page.styles"

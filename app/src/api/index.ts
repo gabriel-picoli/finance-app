@@ -1,5 +1,4 @@
 export { apiClient } from "./client.api"
-
 export {
   type ApiError,
   type ApiErrorResponse,

@@ -3,24 +3,33 @@ enum TransactionType {
     EXPENSE
 }
 
+enum ExpenseNecessity {
+    ESSENTIAL
+    NON_ESSENTIAL
+}
+
 model Transaction {
-    id          String                @id @default(uuid())
-    userId      String
-    user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-    accountId   String
-    account     Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
-    categoryId  String
-    category    Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-    type        TransactionType
-    description String
-    amount      Decimal               @db.Decimal(14, 2)
-    date        DateTime
-    recurringId String?
-    recurring   RecurringTransaction? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
-    createdAt   DateTime              @default(now())
+    id              String                @id @default(uuid())
+    userId          String
+    user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accountId       String
+    account         Account               @relation(fields: [accountId], references: [id], onDelete: Cascade)
+    categoryId      String
+    category        Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+    paymentMethodId String
+    paymentMethod   PaymentMethod         @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
+    type            TransactionType
+    necessity       ExpenseNecessity?
+    description     String
+    amount          Decimal               @db.Decimal(14, 2)
+    date            DateTime
+    recurringId     String?
+    recurring       RecurringTransaction? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+    createdAt       DateTime              @default(now())
 
     @@index([userId])
     @@index([accountId])
+    @@index([paymentMethodId])
     @@index([date])
     @@map("transactions")
 }

@@ -1,0 +1,47 @@
+import { apiClient } from "@/api"
+
+import type {
+  CreateTransactionInput,
+  Transaction,
+  UpdateTransactionInput,
+} from "../types/transaction.types"
+
+function normalizeTransaction(raw: Transaction): Transaction {
+  return {
+    ...raw,
+    amount: Number(raw.amount),
+  }
+}
+
+export const transactionsService = {
+  findAll: async () => {
+    const { data } = await apiClient.get<Transaction[]>("/transactions")
+
+    return data.map(normalizeTransaction)
+  },
+
+  findOne: async (id: string) => {
+    const { data } = await apiClient.get<Transaction>(`/transactions/${id}`)
+
+    return normalizeTransaction(data)
+  },
+
+  create: async (input: CreateTransactionInput) => {
+    const { data } = await apiClient.post<Transaction>("/transactions", input)
+
+    return normalizeTransaction(data)
+  },
+
+  update: async (id: string, input: UpdateTransactionInput) => {
+    const { data } = await apiClient.patch<Transaction>(
+      `/transactions/${id}`,
+      input,
+    )
+
+    return normalizeTransaction(data)
+  },
+
+  remove: async (id: string) => {
+    await apiClient.delete(`/transactions/${id}`)
+  },
+}

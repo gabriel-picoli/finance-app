@@ -2,8 +2,10 @@
 
 import { IconDotsVertical, IconEdit, IconTrash } from "@tabler/icons-react"
 import { useEffect, useRef, useState } from "react"
+
 import { useCreateDrawer } from "@/providers/create-drawer"
 import { formatCurrency } from "@/utils/currency.utils"
+
 import { useDeleteAccountMutation } from "../../queries/accounts.mutations"
 import type { Account } from "../../types/account.types"
 import { AccountForm } from "../account-form"
@@ -92,7 +94,7 @@ export function AccountCard({ account }: AccountCardProps) {
           {isMenuOpen && (
             <Dropdown role="menu">
               <DropdownItem type="button" role="menuitem" onClick={handleEdit}>
-                <IconEdit size={15} stroke={1.75} />
+                <IconEdit size={15} />
                 Editar
               </DropdownItem>
 
@@ -102,7 +104,7 @@ export function AccountCard({ account }: AccountCardProps) {
                 $danger
                 onClick={handleDeleteClick}
               >
-                <IconTrash size={15} stroke={1.75} />
+                <IconTrash size={15} />
                 Excluir
               </DropdownItem>
             </Dropdown>

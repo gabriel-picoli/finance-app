@@ -1,4 +1,5 @@
 import { colors } from "@/styles/theme/colors.theme"
+
 import type { DashboardSummary } from "../types/dashboard.types"
 
 export const dashboardMock: DashboardSummary = {
@@ -166,7 +167,7 @@ export const dashboardMock: DashboardSummary = {
       category: "Rendimentos",
       date: "22 Dez",
       amount: 148.5,
-      type: "income",
+      type: "INCOME",
     },
     {
       id: "t2",
@@ -174,7 +175,7 @@ export const dashboardMock: DashboardSummary = {
       category: "Alimentação",
       date: "21 Dez",
       amount: -312.4,
-      type: "expense",
+      type: "EXPENSE",
     },
     {
       id: "t3",
@@ -182,7 +183,7 @@ export const dashboardMock: DashboardSummary = {
       category: "Investimentos",
       date: "19 Dez",
       amount: -500,
-      type: "investment",
+      type: "INVESTMENT",
     },
     {
       id: "t4",
@@ -190,7 +191,7 @@ export const dashboardMock: DashboardSummary = {
       category: "Moradia",
       date: "15 Dez",
       amount: -1200,
-      type: "expense",
+      type: "EXPENSE",
     },
     {
       id: "t5",
@@ -198,7 +199,7 @@ export const dashboardMock: DashboardSummary = {
       category: "Transporte",
       date: "12 Dez",
       amount: -240,
-      type: "expense",
+      type: "EXPENSE",
     },
   ],
 }

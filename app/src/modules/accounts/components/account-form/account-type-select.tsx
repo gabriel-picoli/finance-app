@@ -6,6 +6,7 @@ import {
   IconChartLine,
   IconPigMoney,
 } from "@tabler/icons-react"
+
 import { accountTypeOptions } from "../../schemas/accounts.schema"
 import type { AccountType } from "../../types/account.types"
 import {
@@ -50,7 +51,7 @@ export function AccountTypeSelect({
               onClick={() => onChange(option.value)}
             >
               <TypeOptionIcon $selected={isSelected}>
-                <Icon size={20} stroke={1.75} />
+                <Icon size={20} />
               </TypeOptionIcon>
 
               <TypeOptionLabel>{option.label}</TypeOptionLabel>

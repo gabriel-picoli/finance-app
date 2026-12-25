@@ -5,7 +5,9 @@ import {
   IconArrowUpRight,
   IconTrendingUp,
 } from "@tabler/icons-react"
+
 import { formatCurrency } from "@/utils/currency.utils"
+
 import type { RecentTransaction } from "../../types/dashboard.types"
 import { CardHeader, CardSubtitle, CardTitle, DashboardCard } from "../layout"
 import {
@@ -26,9 +28,9 @@ interface RecentTransactionsProps {
 }
 
 function getTransactionIcon(type: RecentTransaction["type"]) {
-  if (type === "income") return <IconArrowDownLeft size={16} />
+  if (type === "INCOME") return <IconArrowDownLeft size={16} />
 
-  if (type === "investment") return <IconTrendingUp size={16} />
+  if (type === "INVESTMENT") return <IconTrendingUp size={16} />
 
   return <IconArrowUpRight size={16} />
 }

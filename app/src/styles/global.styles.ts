@@ -23,6 +23,10 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   * {
+    font-family: inherit;
+  }
+
+  * {
     box-sizing: border-box;
     padding: 0;
     margin: 0;

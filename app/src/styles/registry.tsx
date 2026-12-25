@@ -7,6 +7,7 @@ import {
   StyleSheetManager,
   ThemeProvider,
 } from "styled-components"
+
 import { GlobalStyle } from "./global.styles"
 import { theme } from "./theme"
 
