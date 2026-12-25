@@ -31,6 +31,11 @@ export class AssetsController {
     return this.assetsService.findAll(user.userId)
   }
 
+  @Get("portfolio-summary")
+  getPortfolioSummary(@CurrentUser() user: AuthenticatedUser) {
+    return this.assetsService.getPortfolioSummary(user.userId)
+  }
+
   @Get(":id")
   findOne(@CurrentUser() user: AuthenticatedUser, @Param("id") id: string) {
     return this.assetsService.findOne(user.userId, id)

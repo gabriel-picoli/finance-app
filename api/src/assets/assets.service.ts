@@ -96,10 +96,11 @@ export class AssetsService {
   }
 
   // calcula quantidade total e preço medio ponderado a partir de todas as posiçoes
-  private withAggregates(asset: {
-    positions: { quantity: Prisma.Decimal; avgPrice: Prisma.Decimal }[]
-    [key: string]: unknown
-  }) {
+  private withAggregates<
+    T extends {
+      positions: { quantity: Prisma.Decimal; avgPrice: Prisma.Decimal }[]
+    },
+  >(asset: T) {
     const totalQuantity = asset.positions.reduce(
       (sum, p) => sum + Number(p.quantity),
       0,
@@ -118,5 +119,67 @@ export class AssetsService {
       averagePrice,
       totalInvested,
     }
+  }
+
+  async getPortfolioSummary(userId: string) {
+    const assets = await this.prisma.asset.findMany({
+      where: { userId },
+      include: { positions: true },
+    })
+
+    const assetsWithAggregates = assets.map((asset) =>
+      this.withAggregates(asset),
+    )
+
+    const totalInvested = assetsWithAggregates.reduce(
+      (sum, asset) => sum + asset.totalInvested,
+      0,
+    )
+
+    const byClass = this.groupByClass(assetsWithAggregates, totalInvested)
+    const bySegment = this.groupBySegment(assetsWithAggregates, totalInvested)
+
+    return {
+      totalInvested,
+      byClass,
+      bySegment,
+    }
+  }
+
+  private groupByClass(
+    assets: Array<{ class: string; totalInvested: number }>,
+    totalInvested: number,
+  ) {
+    const grouped = new Map<string, number>()
+
+    for (const asset of assets) {
+      const current = grouped.get(asset.class) ?? 0
+      grouped.set(asset.class, current + asset.totalInvested)
+    }
+
+    return Array.from(grouped.entries()).map(([assetClass, amount]) => ({
+      class: assetClass,
+      amount,
+      percentage: totalInvested > 0 ? (amount / totalInvested) * 100 : 0,
+    }))
+  }
+
+  private groupBySegment(
+    assets: Array<{ segment: string | null; totalInvested: number }>,
+    totalInvested: number,
+  ) {
+    const grouped = new Map<string, number>()
+
+    for (const asset of assets) {
+      const key = asset.segment ?? "Sem segmento"
+      const current = grouped.get(key) ?? 0
+      grouped.set(key, current + asset.totalInvested)
+    }
+
+    return Array.from(grouped.entries()).map(([segment, amount]) => ({
+      segment,
+      amount,
+      percentage: totalInvested > 0 ? (amount / totalInvested) * 100 : 0,
+    }))
   }
 }
