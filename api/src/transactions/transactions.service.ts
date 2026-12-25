@@ -99,14 +99,14 @@ export class TransactionsService {
     return this.prisma.transaction.findMany({
       where: { userId },
       orderBy: { date: "desc" },
-      include: { account: true, category: true },
+      include: { account: true, category: true, paymentMethod: true },
     })
   }
 
   async findOne(userId: string, id: string) {
     const transaction = await this.prisma.transaction.findFirst({
       where: { id, userId },
-      include: { account: true, category: true },
+      include: { account: true, category: true, paymentMethod: true },
     })
 
     if (!transaction) {
