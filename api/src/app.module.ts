@@ -4,6 +4,8 @@ import { ConfigModule } from "@nestjs/config"
 import { AccountsController } from "./accounts/accounts.controller"
 import { AccountsModule } from "./accounts/accounts.module"
 import { AccountsService } from "./accounts/accounts.service"
+import { AssetPositionsModule } from "./asset-positions/asset-positions.module"
+import { AssetsModule } from "./assets/assets.module"
 import { AuthModule } from "./auth/auth.module"
 import { CategoriesModule } from "./categories/categories.module"
 import { PaymentMethodsModule } from "./payment-methods/payment-methods.module"
@@ -19,6 +21,8 @@ import { TransactionsModule } from "./transactions/transactions.module"
     CategoriesModule,
     TransactionsModule,
     PaymentMethodsModule,
+    AssetsModule,
+    AssetPositionsModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],
