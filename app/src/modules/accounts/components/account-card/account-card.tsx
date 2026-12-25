@@ -94,7 +94,7 @@ export function AccountCard({ account }: AccountCardProps) {
           {isMenuOpen && (
             <Dropdown role="menu">
               <DropdownItem type="button" role="menuitem" onClick={handleEdit}>
-                <IconEdit size={15} stroke={1.75} />
+                <IconEdit size={15} />
                 Editar
               </DropdownItem>
 
@@ -104,7 +104,7 @@ export function AccountCard({ account }: AccountCardProps) {
                 $danger
                 onClick={handleDeleteClick}
               >
-                <IconTrash size={15} stroke={1.75} />
+                <IconTrash size={15} />
                 Excluir
               </DropdownItem>
             </Dropdown>

@@ -59,7 +59,7 @@ export function GroupedList<T extends GroupedListItem>({
       <GroupHeader>
         <GroupTitleRow>
           {dotColor && <GroupDot $color={dotColor} />}
-          
+
           <GroupLabel>{title}</GroupLabel>
         </GroupTitleRow>
 
@@ -87,7 +87,7 @@ export function GroupedList<T extends GroupedListItem>({
                         onClick={() => onEdit(item)}
                         aria-label="Editar item"
                       >
-                        <IconEdit size={15} stroke={1.75} />
+                        <IconEdit size={15} />
                       </IconActionButton>
                     )}
 
@@ -98,7 +98,7 @@ export function GroupedList<T extends GroupedListItem>({
                         onClick={() => setConfirmingId(item.id)}
                         aria-label="Excluir item"
                       >
-                        <IconTrash size={15} stroke={1.75} />
+                        <IconTrash size={15} />
                       </IconActionButton>
                     )}
                   </ItemActions>

@@ -95,7 +95,7 @@ export function buildColumns({
             onClick={() => onEdit(row.original)}
             aria-label="Editar transação"
           >
-            <IconEdit size={15} stroke={1.75} />
+            <IconEdit size={15} />
           </RowActionButton>
 
           <RowActionButton
@@ -104,7 +104,7 @@ export function buildColumns({
             onClick={() => onDelete(row.original)}
             aria-label="Excluir transação"
           >
-            <IconTrash size={15} stroke={1.75} />
+            <IconTrash size={15} />
           </RowActionButton>
         </RowActions>
       ),

@@ -28,7 +28,7 @@ type AccountTypeIconProps = {
 
 export function AccountTypeIcon({ type, color }: AccountTypeIconProps) {
   const Icon = typeIcons[type]
-  return <Icon size={20} stroke={1.75} color={color} />
+  return <Icon size={20} color={color} />
 }
 
 export function getAccountTypeLabel(type: AccountType) {

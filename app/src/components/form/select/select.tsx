@@ -141,7 +141,7 @@ export function Select<T extends FieldValues>({
                   </TriggerValue>
 
                   <ChevronSlot $isOpen={isOpen}>
-                    <IconChevronDown size={16} stroke={1.75} />
+                    <IconChevronDown size={16} />
                   </ChevronSlot>
                 </TriggerButton>
               </InputShell>
@@ -150,7 +150,7 @@ export function Select<T extends FieldValues>({
                 <Dropdown>
                   {searchable && (
                     <SearchContainer>
-                      <IconSearch size={15} stroke={1.75} />
+                      <IconSearch size={15} />
                       <SearchInput
                         ref={searchRef}
                         type="text"
@@ -181,7 +181,7 @@ export function Select<T extends FieldValues>({
                           >
                             <OptionLabel>{option.label}</OptionLabel>
                             {isSelected && (
-                              <IconCheck size={15} stroke={2.25} />
+                              <IconCheck size={15} />
                             )}
                           </OptionItem>
                         )

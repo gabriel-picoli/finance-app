@@ -121,7 +121,7 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
                 onClick={() => !disabled && setIsOpen((prev) => !prev)}
               >
                 <IconSlot>
-                  <IconCalendar size={18} stroke={1.75} />
+                  <IconCalendar size={18} />
                 </IconSlot>
 
                 <BareInput

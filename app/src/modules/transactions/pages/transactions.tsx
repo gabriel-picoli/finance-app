@@ -28,7 +28,7 @@ export default function TransactionsPage() {
         subtitle="Entradas, saídas e contas fixas do mês."
         actions={
           <ManageCategoriesButton type="button" onClick={handleManageSettings}>
-            <IconSettings size={16} stroke={1.75} />
+            <IconSettings size={16} />
             Categorias e pagamentos
           </ManageCategoriesButton>
         }
