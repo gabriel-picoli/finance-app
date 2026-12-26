@@ -22,12 +22,14 @@ export class AssetsService {
       throw new ConflictException("Você já cadastrou este ativo.")
     }
 
-    return this.prisma.asset.create({
+    const asset = await this.prisma.asset.create({
       data: {
         ...dto,
         userId,
       },
     })
+
+    return this.withAggregates({ ...asset, positions: [] })
   }
 
   async findAll(userId: string) {
@@ -56,10 +58,16 @@ export class AssetsService {
   async update(userId: string, id: string, dto: UpdateAssetDTO) {
     await this.ensureOwnership(userId, id)
 
-    return this.prisma.asset.update({
+    const updated = await this.prisma.asset.update({
       where: { id },
       data: dto,
     })
+
+    const positions = await this.prisma.assetPosition.findMany({
+      where: { assetId: id },
+    })
+
+    return this.withAggregates({ ...updated, positions })
   }
 
   async remove(userId: string, id: string) {

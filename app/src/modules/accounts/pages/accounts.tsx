@@ -1,5 +1,6 @@
 "use client"
 
+import { IconWallet } from "@tabler/icons-react"
 import Image from "next/image"
 
 import { EmptyState } from "@/components/empty-state"
@@ -8,7 +9,15 @@ import { formatCurrency } from "@/utils/currency.utils"
 
 import { AccountCard } from "../components/account-card"
 import { useAccountsQuery } from "../queries/accounts.queries"
-import { AccountsGrid, LoadingState, TotalBadge } from "./accounts-page.styles"
+import {
+  AccountsGrid,
+  LoadingState,
+  TotalIconBox,
+  TotalInfo,
+  TotalLabel,
+  TotalSummary,
+  TotalValue,
+} from "./accounts-page.styles"
 
 export default function AccountsPage() {
   const { data: accounts, isLoading } = useAccountsQuery()
@@ -24,7 +33,16 @@ export default function AccountsPage() {
         actions={
           accounts &&
           accounts.length > 0 && (
-            <TotalBadge>Patrimônio total: {formatCurrency(total)}</TotalBadge>
+            <TotalSummary>
+              <TotalIconBox>
+                <IconWallet size={18} stroke={1.75} />
+              </TotalIconBox>
+
+              <TotalInfo>
+                <TotalLabel>Patrimônio total</TotalLabel>
+                <TotalValue>{formatCurrency(total)}</TotalValue>
+              </TotalInfo>
+            </TotalSummary>
           )
         }
       />

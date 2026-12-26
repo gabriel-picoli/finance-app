@@ -1,9 +1,9 @@
 "use client"
 
 import { AccountForm } from "@/modules/accounts/components/account-form"
+import { AssetForm } from "@/modules/assets/components/asset-form/asset-form"
 import { TransactionForm } from "@/modules/transactions/components/transactions-form"
 // import { CategoryForm } from "@/modules/categories/components/category-form"
-// import { TransactionForm } from "@/modules/transactions/components/transaction-form"
 
 export const createActionsByRoute: Record<
   string,
@@ -23,9 +23,9 @@ export const createActionsByRoute: Record<
     title: "Nova transação",
     render: (onSuccess) => <TransactionForm onSuccess={onSuccess} />,
   },
-  // "/categories": {
-  //   label: "Nova categoria",
-  //   title: "Nova categoria",
-  //   render: (onSuccess) => <CategoryForm onSuccess={onSuccess} />,
-  // },
+  "/investments": {
+    label: "Novo ativo",
+    title: "Novo ativo",
+    render: (onSuccess) => <AssetForm onSuccess={onSuccess} />,
+  },
 }

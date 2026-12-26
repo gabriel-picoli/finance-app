@@ -30,6 +30,8 @@ import {
   parseSingleDate,
 } from "./date-range-input.utils"
 
+const CALENDAR_ESTIMATED_HEIGHT = 270
+
 type DateRangeInputProps<TFieldValues extends FieldValues> = BaseFieldProps & {
   name: Path<TFieldValues>
   control: Control<TFieldValues>
@@ -49,6 +51,7 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
   disabled,
 }: DateRangeInputProps<TFieldValues>) {
   const [isOpen, setIsOpen] = useState(false)
+  const [openUp, setOpenUp] = useState(false)
 
   const wrapperRef = useRef<HTMLDivElement>(null)
 
@@ -68,6 +71,22 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
 
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [isOpen])
+
+  function handleToggle() {
+    if (disabled) return
+
+    if (!isOpen && wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom
+      const spaceAbove = rect.top
+
+      setOpenUp(
+        spaceBelow < CALENDAR_ESTIMATED_HEIGHT && spaceAbove > spaceBelow,
+      )
+    }
+
+    setIsOpen((prev) => !prev)
+  }
 
   const defaultPlaceholder =
     mode === "single" ? "Selecione a data" : "Selecione o período"
@@ -118,7 +137,7 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
               <InputShell
                 $hasError={Boolean(errorMessage)}
                 $disabled={disabled}
-                onClick={() => !disabled && setIsOpen((prev) => !prev)}
+                onClick={handleToggle}
               >
                 <IconSlot>
                   <IconCalendar size={18} />
@@ -134,7 +153,7 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
               </InputShell>
 
               {isOpen && (
-                <CalendarPopover>
+                <CalendarPopover $openUp={openUp}>
                   <DateRangeCalendar
                     range={range}
                     onSelectDay={handleSelectDay}
