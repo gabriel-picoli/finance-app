@@ -25,6 +25,10 @@ import {
   DropdownItem,
   IconBadge,
   MenuTrigger,
+  ProgressFill,
+  ProgressLabel,
+  ProgressSection,
+  ProgressTrack,
 } from "./account-card.styles"
 import { AccountTypeIcon, getAccountTypeLabel } from "./account-type-icon"
 
@@ -118,6 +122,24 @@ export function AccountCard({ account }: AccountCardProps) {
         <AccountMeta>
           {account.institution} · {getAccountTypeLabel(account.type)}
         </AccountMeta>
+
+        {account.targetAmount && (
+          <ProgressSection>
+            <ProgressTrack>
+              <ProgressFill
+                $percent={Math.min(
+                  (account.balance / account.targetAmount) * 100,
+                  100,
+                )}
+              />
+            </ProgressTrack>
+
+            <ProgressLabel>
+              {Math.round((account.balance / account.targetAmount) * 100)}% de{" "}
+              {formatCurrency(account.targetAmount)}
+            </ProgressLabel>
+          </ProgressSection>
+        )}
       </CardBody>
 
       <Balance>{formatCurrency(account.balance)}</Balance>

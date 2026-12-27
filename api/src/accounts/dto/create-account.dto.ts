@@ -27,4 +27,8 @@ export class CreateAccountDTO {
   @IsOptional()
   @IsNumber()
   initialBalance?: number
+
+  @IsOptional()
+  @IsNumber()
+  targetAmount?: number
 }

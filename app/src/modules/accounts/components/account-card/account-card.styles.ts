@@ -147,3 +147,30 @@ export const ConfirmButton = styled.button<{ $danger?: boolean }>`
     $danger ? theme.colors.danger : theme.colors.surface};
   color: ${({ $danger, theme }) => ($danger ? "#ffffff" : theme.colors.text)};
 `
+
+export const ProgressSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`
+
+export const ProgressTrack = styled.div`
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: ${({ theme }) => theme.colors.surface};
+  overflow: hidden;
+`
+
+export const ProgressFill = styled.div<{ $percent: number }>`
+  height: 100%;
+  width: ${({ $percent }) => $percent}%;
+  border-radius: 999px;
+  background: ${({ theme }) => theme.colors.primary};
+  transition: width 0.3s ease;
+`
+
+export const ProgressLabel = styled.span`
+  font-size: 11px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`

@@ -44,6 +44,7 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
     control,
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<AccountFormValues>({
     resolver: zodResolver(accountSchema),
@@ -52,6 +53,7 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
       institution: account?.institution ?? "",
       type: account?.type,
       color: account?.color ?? accountColorPalette[0],
+      targetAmount: account?.targetAmount ?? undefined,
     },
   })
 
@@ -60,11 +62,16 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
   function onSubmit(values: AccountFormValues) {
     if (isEditing && account) {
       updateMutation.mutate({ id: account.id, input: values }, { onSuccess })
+
       return
     }
 
     createMutation.mutate(values, { onSuccess })
   }
+
+  const selectedType = watch("type")
+
+  const showTargetAmount = selectedType === "SAVINGS_BOX"
 
   return (
     <>
@@ -89,6 +96,16 @@ export function AccountForm({ account, onSuccess }: AccountFormProps) {
             name="initialBalance"
             control={control}
             error={errors.initialBalance?.message}
+          />
+        )}
+
+        {showTargetAmount && (
+          <CurrencyInput
+            label="Meta (opcional)"
+            name="targetAmount"
+            control={control}
+            error={errors.targetAmount?.message}
+            helperText="Defina um valor alvo para acompanhar o progresso desta caixinha."
           />
         )}
 
