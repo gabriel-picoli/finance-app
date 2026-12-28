@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { accountsKeys } from "@/modules/accounts/queries/accounts.keys"
+import { dashboardKeys } from "@/modules/dashboard/queries/dashboard.keys"
 
 import { transfersService } from "../services/transfers.service"
 import type { CreateTransferInput } from "../types/transfer.types"
@@ -14,6 +15,7 @@ export function useCreateTransferMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: transfersKeys.lists() })
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -26,6 +28,7 @@ export function useDeleteTransferMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: transfersKeys.lists() })
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }

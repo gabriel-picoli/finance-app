@@ -6,6 +6,7 @@ import { useTheme } from "styled-components"
 import { formatCurrency } from "@/utils/currency.utils"
 
 import type { PortfolioSlice } from "../../types/dashboard.types"
+import { EmptyContent } from "../dashboard-state.styles"
 import { CardHeader, CardSubtitle, CardTitle, DashboardCard } from "../layout"
 import {
   CenterCaption,
@@ -31,8 +32,14 @@ export function PortfolioSummary({
   slices,
 }: PortfolioSummaryProps) {
   const theme = useTheme()
+  const palette = Object.values(theme.colors.chart.palette)
 
-  const chartData = slices.map((slice) => ({
+  const displaySlices = slices.map((slice, index) => ({
+    ...slice,
+    color: palette[index % palette.length],
+  }))
+
+  const chartData = displaySlices.map((slice) => ({
     ...slice,
     fill: slice.color,
   }))
@@ -42,7 +49,9 @@ export function PortfolioSummary({
       <CardHeader>
         <div>
           <CardTitle>Alocação da carteira</CardTitle>
-          <CardSubtitle>{savedPercent}% da renda guardada</CardSubtitle>
+          <CardSubtitle>
+            {Math.round(savedPercent)}% da renda guardada
+          </CardSubtitle>
         </div>
       </CardHeader>
 
@@ -86,18 +95,22 @@ export function PortfolioSummary({
         </CenterLabel>
       </ChartWrapper>
 
-      <SliceList>
-        {slices.map((slice) => (
-          <SliceRow key={slice.id}>
-            <SliceLeft>
-              <SliceDot $color={slice.color} />
-              <span>{slice.name}</span>
-            </SliceLeft>
+      {displaySlices.length === 0 ? (
+        <EmptyContent>Não há aportes cadastrados na carteira.</EmptyContent>
+      ) : (
+        <SliceList>
+          {displaySlices.map((slice) => (
+            <SliceRow key={slice.id}>
+              <SliceLeft>
+                <SliceDot $color={slice.color} />
+                <span>{slice.name}</span>
+              </SliceLeft>
 
-            <SliceValue>{slice.percentage}%</SliceValue>
-          </SliceRow>
-        ))}
-      </SliceList>
+              <SliceValue>{slice.percentage}%</SliceValue>
+            </SliceRow>
+          ))}
+        </SliceList>
+      )}
     </DashboardCard>
   )
 }

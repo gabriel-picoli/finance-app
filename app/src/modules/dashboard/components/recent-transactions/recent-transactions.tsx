@@ -1,14 +1,16 @@
 "use client"
 
 import {
+  IconArrowBackUp,
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconTrendingUp,
 } from "@tabler/icons-react"
 
 import { formatCurrency } from "@/utils/currency.utils"
+import { formatDateShort } from "@/utils/date.utils"
 
 import type { RecentTransaction } from "../../types/dashboard.types"
+import { EmptyContent } from "../dashboard-state.styles"
 import { CardHeader, CardSubtitle, CardTitle, DashboardCard } from "../layout"
 import {
   TransactionAmount,
@@ -30,7 +32,7 @@ interface RecentTransactionsProps {
 function getTransactionIcon(type: RecentTransaction["type"]) {
   if (type === "INCOME") return <IconArrowDownLeft size={16} />
 
-  if (type === "INVESTMENT") return <IconTrendingUp size={16} />
+  if (type === "REFUND") return <IconArrowBackUp size={16} />
 
   return <IconArrowUpRight size={16} />
 }
@@ -52,27 +54,33 @@ export function RecentTransactions({
         </ViewAllButton>
       </CardHeader>
 
-      <TransactionsList>
-        {transactions.map((tx) => (
-          <TransactionRow key={tx.id}>
-            <TransactionLeft>
-              <TypeIcon $type={tx.type}>{getTransactionIcon(tx.type)}</TypeIcon>
+      {transactions.length === 0 ? (
+        <EmptyContent>Nenhuma transação no período selecionado.</EmptyContent>
+      ) : (
+        <TransactionsList>
+          {transactions.map((tx) => (
+            <TransactionRow key={tx.id}>
+              <TransactionLeft>
+                <TypeIcon $type={tx.type}>
+                  {getTransactionIcon(tx.type)}
+                </TypeIcon>
 
-              <TransactionMeta>
-                <TransactionTitle>{tx.title}</TransactionTitle>
-                <TransactionDetails>
-                  {tx.category} · {tx.date}
-                </TransactionDetails>
-              </TransactionMeta>
-            </TransactionLeft>
+                <TransactionMeta>
+                  <TransactionTitle>{tx.title}</TransactionTitle>
+                  <TransactionDetails>
+                    {tx.category} · {formatDateShort(tx.date)}
+                  </TransactionDetails>
+                </TransactionMeta>
+              </TransactionLeft>
 
-            <TransactionAmount $type={tx.type}>
-              {tx.amount > 0 ? "+" : ""}
-              {formatCurrency(tx.amount)}
-            </TransactionAmount>
-          </TransactionRow>
-        ))}
-      </TransactionsList>
+              <TransactionAmount $type={tx.type}>
+                {tx.amount > 0 ? "+" : ""}
+                {formatCurrency(tx.amount)}
+              </TransactionAmount>
+            </TransactionRow>
+          ))}
+        </TransactionsList>
+      )}
     </DashboardCard>
   )
 }

@@ -1,8 +1,11 @@
 "use client"
 
+import { useTheme } from "styled-components"
+
 import { formatCurrency } from "@/utils/currency.utils"
 
 import type { GoalItem } from "../../types/dashboard.types"
+import { EmptyContent } from "../dashboard-state.styles"
 import { CardHeader, CardSubtitle, CardTitle, DashboardCard } from "../layout"
 import {
   GoalFill,
@@ -20,6 +23,10 @@ interface GoalsTrackerProps {
 }
 
 export function GoalsTracker({ goals }: GoalsTrackerProps) {
+  const theme = useTheme()
+  
+  const palette = Object.values(theme.colors.chart.palette)
+
   return (
     <DashboardCard>
       <CardHeader>
@@ -29,29 +36,39 @@ export function GoalsTracker({ goals }: GoalsTrackerProps) {
         </div>
       </CardHeader>
 
-      <GoalsList>
-        {goals.map((goal) => {
-          const percent =
-            goal.target > 0 ? Math.round((goal.current / goal.target) * 100) : 0
+      {goals.length === 0 ? (
+        <EmptyContent>Não há metas definidas para o período.</EmptyContent>
+      ) : (
+        <GoalsList>
+          {goals.map((goal, index) => {
+            const percent =
+              goal.target > 0
+                ? Math.round((goal.current / goal.target) * 100)
+                : 0
 
-          return (
-            <GoalItemRow key={goal.id}>
-              <GoalHeader>
-                <GoalName>{goal.name}</GoalName>
-                <GoalValues>{percent}%</GoalValues>
-              </GoalHeader>
+            return (
+              <GoalItemRow key={goal.id}>
+                <GoalHeader>
+                  <GoalName>{goal.name}</GoalName>
+                  <GoalValues>{percent}%</GoalValues>
+                </GoalHeader>
 
-              <GoalTrack>
-                <GoalFill $percent={percent} $color={goal.color} />
-              </GoalTrack>
+                <GoalTrack>
+                  <GoalFill
+                    $percent={percent}
+                    $color={palette[index % palette.length]}
+                  />
+                </GoalTrack>
 
-              <GoalFooter>
-                {formatCurrency(goal.current)} de {formatCurrency(goal.target)}
-              </GoalFooter>
-            </GoalItemRow>
-          )
-        })}
-      </GoalsList>
+                <GoalFooter>
+                  {formatCurrency(goal.current)} de{" "}
+                  {formatCurrency(goal.target)}
+                </GoalFooter>
+              </GoalItemRow>
+            )
+          })}
+        </GoalsList>
+      )}
     </DashboardCard>
   )
 }

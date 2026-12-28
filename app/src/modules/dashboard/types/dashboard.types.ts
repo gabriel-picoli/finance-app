@@ -1,10 +1,20 @@
-export type TransactionType = "INCOME" | "EXPENSE" | "INVESTMENT"
+import type { AccountType } from "@/modules/accounts/types/account.types"
+import type { AssetClass } from "@/modules/assets/types/asset.types"
+
+export type TransactionType = "INCOME" | "EXPENSE" | "REFUND"
+
+export type DashboardPeriod = "current-month" | "previous-month" | "custom"
+
+export interface DashboardFilter {
+  period: DashboardPeriod
+  from?: string
+  to?: string
+}
 
 export interface DashboardKpi {
-  label: string
   value: number
   previousValue: number
-  changePercent: number
+  changePercent: number | null
 }
 
 export interface CashflowPoint {
@@ -18,8 +28,7 @@ export interface CategorySlice {
   id: string
   name: string
   amount: number
-  percentage: number
-  color: string
+  percentage: number | null
 }
 
 export interface PortfolioSlice {
@@ -27,7 +36,6 @@ export interface PortfolioSlice {
   name: string
   amount: number
   percentage: number
-  color: string
 }
 
 export interface GoalItem {
@@ -36,16 +44,16 @@ export interface GoalItem {
   current: number
   target: number
   group: "short" | "long"
-  color: string
+  assetClass: AssetClass | null
 }
 
 export interface AccountSummary {
   id: string
   name: string
   institution: string
-  type: "checking" | "savings" | "investment"
+  type: AccountType
   balance: number
-  color: string
+  color: string | null
 }
 
 export interface RecentTransaction {
@@ -58,8 +66,13 @@ export interface RecentTransaction {
 }
 
 export interface DashboardSummary {
-  monthLabel: string
+  period: {
+    from: string
+    to: string
+    label: string
+  }
   totalBalance: number
+  accountsTotal: number
   kpis: {
     income: DashboardKpi
     expense: DashboardKpi

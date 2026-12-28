@@ -64,7 +64,12 @@ export function buildColumns({
           )
         }
 
-        return <TableCell>{item.data.description}</TableCell>
+        return (
+          <TableCell>
+            {item.data.type === "REFUND" ? "Estorno · " : ""}
+            {item.data.description}
+          </TableCell>
+        )
       },
     },
     {
@@ -139,7 +144,9 @@ export function buildColumns({
 
         return (
           <AmountCell $type={item.data.type}>
-            {item.data.type === "INCOME" ? "+" : "-"}
+            {item.data.type === "INCOME" || item.data.type === "REFUND"
+              ? "+"
+              : "-"}
             {formatCurrency(item.data.amount)}
           </AmountCell>
         )

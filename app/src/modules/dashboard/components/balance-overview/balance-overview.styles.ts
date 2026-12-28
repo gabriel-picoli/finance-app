@@ -95,9 +95,13 @@ export const KpiValue = styled.span`
   letter-spacing: -0.01em;
 `
 
-export const KpiChange = styled.span<{ $positive: boolean }>`
+export const KpiChange = styled.span<{ $positive: boolean | null }>`
   font-size: ${({ theme }) => theme.typography.fontSize["2xs"]};
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
   color: ${({ $positive, theme }) =>
-    $positive ? theme.colors.success : theme.colors.danger};
+    $positive === null
+      ? theme.colors.textMuted
+      : $positive
+        ? theme.colors.success
+        : theme.colors.danger};
 `

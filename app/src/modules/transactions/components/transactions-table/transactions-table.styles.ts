@@ -74,7 +74,9 @@ export const TableCell = styled.span`
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
 `
 
-export const AmountCell = styled.span<{ $type: TransactionType | "TRANSFER" }>`
+export const AmountCell = styled.span<{
+  $type: TransactionType | "REFUND" | "TRANSFER"
+}>`
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
   color: ${({ $type, theme }) => {
     if ($type === "INCOME") return theme.colors.transaction.INCOME.color

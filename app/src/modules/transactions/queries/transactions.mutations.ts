@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { accountsKeys } from "@/modules/accounts/queries/accounts.keys"
+import { dashboardKeys } from "@/modules/dashboard/queries/dashboard.keys"
 
 import { transactionsService } from "../services/transactions.service"
 import type {
@@ -18,6 +19,7 @@ export function useCreateTransactionMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: transactionsKeys.lists() })
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -37,6 +39,7 @@ export function useUpdateTransactionMutation() {
       queryClient.invalidateQueries({ queryKey: transactionsKeys.lists() })
       queryClient.invalidateQueries({ queryKey: transactionsKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -49,6 +52,7 @@ export function useDeleteTransactionMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: transactionsKeys.lists() })
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }

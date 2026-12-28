@@ -10,6 +10,9 @@ function normalizeTransaction(raw: Transaction): Transaction {
   return {
     ...raw,
     amount: Number(raw.amount),
+    refunds: raw.refunds?.map((refund) => ({
+      amount: Number(refund.amount),
+    })),
   }
 }
 

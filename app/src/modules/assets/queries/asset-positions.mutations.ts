@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
+import { dashboardKeys } from "@/modules/dashboard/queries/dashboard.keys"
+
 import { assetPositionsService } from "../services/asset-position.service"
 import type { CreateAssetPositionInput } from "../types/asset.types"
 import { assetsKeys } from "./assets.keys"
@@ -18,6 +20,7 @@ export function useCreateAssetPositionMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: assetsKeys.lists() })
       queryClient.invalidateQueries({ queryKey: assetsKeys.portfolioSummary() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -31,6 +34,7 @@ export function useDeleteAssetPositionMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: assetsKeys.lists() })
       queryClient.invalidateQueries({ queryKey: assetsKeys.portfolioSummary() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }

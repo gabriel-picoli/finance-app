@@ -1,6 +1,13 @@
 "use client"
 
+import { useRouter } from "next/navigation"
+import { useCallback, useState } from "react"
+import { useTheme } from "styled-components"
+
+import { isApiError } from "@/api"
+import { Button } from "@/components/button"
 import { PageHeader } from "@/components/layout/page-header"
+import { Skeleton } from "@/components/skeleton-loading"
 import { formatFullDate } from "@/utils/date.utils"
 
 import {
@@ -16,59 +23,131 @@ import {
   RecentTransactions,
   SideColumn,
 } from "../components"
-import { dashboardMock } from "../mocks/dashboard.mock"
+import {
+  EmptyContent,
+  LoadingCards,
+  StateMessage,
+} from "../components/dashboard-state.styles"
+import { PeriodFilter } from "../components/period-filter"
+import { useDashboardSummaryQuery } from "../queries/dashboard.queries"
+import type {
+  DashboardFilter,
+  DashboardSummary,
+} from "../types/dashboard.types"
+
+function DashboardLoading() {
+  const theme = useTheme()
+
+  const height = theme.spacing["6"]
+
+  const cardHeight = theme.spacing["24"]
+
+  return (
+    <LoadingCards role="status" aria-label="Carregando dashboard">
+      {[0, 1, 2, 3].map((item) => (
+        <Skeleton key={item} height={cardHeight} width="100%" />
+      ))}
+      <Skeleton height={height} width="100%" />
+    </LoadingCards>
+  )
+}
 
 export default function DashboardPage() {
-  const data = dashboardMock
+  const [filter, setFilter] = useState<DashboardFilter>({
+    period: "current-month",
+  })
+  const onFilterChange = useCallback((nextFilter: DashboardFilter) => {
+    setFilter((current) =>
+      current.period === nextFilter.period &&
+      current.from === nextFilter.from &&
+      current.to === nextFilter.to
+        ? current
+        : nextFilter,
+    )
+  }, [])
 
-  const userName = "Gabriel"
+  const isCustomRangeReady =
+    filter.period !== "custom" || Boolean(filter.from && filter.to)
+    
+  const { data, isLoading, isError, error, refetch } = useDashboardSummaryQuery(
+    filter,
+    isCustomRangeReady,
+  )
   const today = formatFullDate()
 
   return (
     <>
       <PageHeader
-        title={`Olá, ${userName}`}
-        subtitle={`${today} · Aqui está o resumo do seu mês`}
+        title="Visão geral"
+        subtitle={`${today}${data ? ` · ${data.period.label}` : ""}`}
       />
 
-      <DashboardGrid>
-        <MainColumn>
-          <BalanceOverview
-            monthLabel={data.monthLabel}
-            totalBalance={data.totalBalance}
-            cashflow={data.cashflow}
-            kpis={data.kpis}
-          />
+      <PeriodFilter onChange={onFilterChange} />
 
-          <MonthlyLimit
-            spent={data.monthlyLimit.spent}
-            limit={data.monthlyLimit.limit}
-          />
+      {isLoading && <DashboardLoading />}
 
-          <BottomCardsRow>
-            <CategoryBreakdown categories={data.categories} />
+      {isError && (
+        <StateMessage role="alert">
+          <div>
+            {isApiError(error)
+              ? error.message
+              : "Não foi possível carregar o dashboard."}
+          </div>
+          <Button type="button" onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
+        </StateMessage>
+      )}
 
-            <PortfolioSummary
-              total={data.portfolio.total}
-              savedPercent={data.portfolio.savedPercent}
-              slices={data.portfolio.slices}
-            />
+      {filter.period === "custom" && !isCustomRangeReady && (
+        <EmptyContent>
+          Selecione as datas inicial e final do intervalo.
+        </EmptyContent>
+      )}
 
-            <GoalsTracker goals={data.goals} />
-          </BottomCardsRow>
-        </MainColumn>
-
-        <SideColumn>
-          <AccountsWidget accounts={data.accounts} />
-
-          <RecentTransactions
-            transactions={data.recentTransactions}
-            onViewAll={() => {
-              // navegar para /transactions quando a rota estiver pronta
-            }}
-          />
-        </SideColumn>
-      </DashboardGrid>
+      {!isLoading && !isError && data && <DashboardContent data={data} />}
     </>
+  )
+}
+
+function DashboardContent({ data }: { data: DashboardSummary }) {
+  const router = useRouter()
+
+  return (
+    <DashboardGrid>
+      <MainColumn>
+        <BalanceOverview
+          totalBalance={data.totalBalance}
+          cashflow={data.cashflow}
+          kpis={data.kpis}
+        />
+
+        <MonthlyLimit
+          spent={data.monthlyLimit.spent}
+          limit={data.monthlyLimit.limit}
+        />
+
+        <BottomCardsRow>
+          <CategoryBreakdown categories={data.categories} />
+
+          <PortfolioSummary
+            total={data.portfolio.total}
+            savedPercent={data.portfolio.savedPercent}
+            slices={data.portfolio.slices}
+          />
+
+          <GoalsTracker goals={data.goals} />
+        </BottomCardsRow>
+      </MainColumn>
+
+      <SideColumn>
+        <AccountsWidget accounts={data.accounts} />
+
+        <RecentTransactions
+          transactions={data.recentTransactions}
+          onViewAll={() => router.push("/transactions")}
+        />
+      </SideColumn>
+    </DashboardGrid>
   )
 }

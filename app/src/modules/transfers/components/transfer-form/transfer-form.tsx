@@ -10,6 +10,7 @@ import { DrawerFooter } from "@/components/drawer"
 import { CurrencyInput, Input, Select } from "@/components/form"
 import { DateRangeInput } from "@/components/form/date-range-input"
 import { useAccountsQuery } from "@/modules/accounts/queries/accounts.queries"
+import { getSaoPauloDateString } from "@/utils/date.utils"
 
 import { useCreateTransferMutation } from "../../queries/transfers.mutations"
 import {
@@ -44,7 +45,7 @@ export function TransferForm({ onSuccess }: TransferFormProps) {
       toAccountId: "",
       amount: 0,
       description: "",
-      date: new Date().toISOString().slice(0, 10),
+      date: getSaoPauloDateString(),
     },
   })
 

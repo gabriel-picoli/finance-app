@@ -17,15 +17,17 @@ interface MonthlyLimitProps {
 }
 
 export function MonthlyLimit({ spent, limit }: MonthlyLimitProps) {
-  const percent = limit > 0 ? Math.round((spent / limit) * 100) : 0
+  const percent = limit > 0 ? Math.max(Math.round((spent / limit) * 100), 0) : 0
+
   const remaining = Math.max(limit - spent, 0)
+  
   const isOverLimit = spent > limit
 
   return (
     <DashboardCard>
       <CardHeader>
         <div>
-          <CardTitle>Teto de gastos do mês</CardTitle>
+          <CardTitle>Teto de gastos do período</CardTitle>
           <CardSubtitle>
             {isOverLimit
               ? `Você ultrapassou o limite em ${formatCurrency(spent - limit)}`
