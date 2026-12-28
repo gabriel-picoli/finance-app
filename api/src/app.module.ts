@@ -11,6 +11,7 @@ import { CategoriesModule } from "./categories/categories.module"
 import { PaymentMethodsModule } from "./payment-methods/payment-methods.module"
 import { PrismaModule } from "./prisma/prisma.module"
 import { TransactionsModule } from "./transactions/transactions.module"
+import { TransfersModule } from './transfers/transfers.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { TransactionsModule } from "./transactions/transactions.module"
     PaymentMethodsModule,
     AssetsModule,
     AssetPositionsModule,
+    TransfersModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],

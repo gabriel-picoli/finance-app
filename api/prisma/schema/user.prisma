@@ -8,10 +8,11 @@ model User {
 
     accounts       Account[]
     categories     Category[]
-    paymentMethods PaymentMethod[]
     transactions   Transaction[]
     recurring      RecurringTransaction[]
     assets         Asset[]
+    transfers      Transfer[]
+    paymentMethods PaymentMethod[]
 
     @@map("users")
 }

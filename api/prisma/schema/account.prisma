@@ -20,6 +20,8 @@ model Account {
 
     transactions          Transaction[]
     recurringTransactions RecurringTransaction[]
+    transfersOut          Transfer[]             @relation("TransferFrom")
+    transfersIn           Transfer[]             @relation("TransferTo")
 
     @@index([userId])
     @@map("accounts")
