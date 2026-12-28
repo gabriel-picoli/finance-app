@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common"
 
 import { PrismaService } from "../prisma/prisma.service"
+import { parseDateInSaoPaulo } from "../utils/date.utils"
 import { CreateTransferDTO } from "./dto/create-transfer.dto"
 
 @Injectable()
@@ -41,7 +42,7 @@ export class TransfersService {
           toAccountId: dto.toAccountId,
           amount: dto.amount,
           description: dto.description,
-          date: new Date(dto.date),
+          date: parseDateInSaoPaulo(dto.date),
         },
       })
 

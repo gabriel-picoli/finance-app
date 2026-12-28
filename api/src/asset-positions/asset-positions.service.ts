@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
 
 import { PrismaService } from "../prisma/prisma.service"
+import { parseDateInSaoPaulo } from "../utils/date.utils"
 import { CreateAssetPositionDTO } from "./dto/create-asset-position.dto"
 import { UpdateAssetPositionDTO } from "./dto/update-asset-position.dto"
 
@@ -29,7 +30,7 @@ export class AssetPositionsService {
         assetId,
         quantity: dto.quantity,
         avgPrice: dto.avgPrice,
-        date: dto.date ? new Date(dto.date) : undefined,
+        date: dto.date ? parseDateInSaoPaulo(dto.date) : undefined,
       },
     })
   }
@@ -70,7 +71,7 @@ export class AssetPositionsService {
       data: {
         quantity: dto.quantity,
         avgPrice: dto.avgPrice,
-        date: dto.date ? new Date(dto.date) : undefined,
+        date: dto.date ? parseDateInSaoPaulo(dto.date) : undefined,
       },
     })
   }

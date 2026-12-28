@@ -6,13 +6,15 @@ model User {
     createdAt    DateTime @default(now())
     updatedAt    DateTime @updatedAt
 
-    accounts       Account[]
-    categories     Category[]
-    transactions   Transaction[]
-    recurring      RecurringTransaction[]
-    assets         Asset[]
-    transfers      Transfer[]
-    paymentMethods PaymentMethod[]
+    accounts        Account[]
+    categories      Category[]
+    transactions    Transaction[]
+    recurring       RecurringTransaction[]
+    assets          Asset[]
+    transfers       Transfer[]
+    paymentMethods  PaymentMethod[]
+    monthlyBudgets  MonthlyBudget[]
+    investmentGoals InvestmentGoal[]
 
     @@map("users")
 }
