@@ -45,7 +45,7 @@ export class AuthService {
     })
 
     if (!user) {
-      throw new UnauthorizedException("Invalid credentials.")
+      throw new UnauthorizedException("Credenciais inválidas.")
     }
 
     const passwordMatches = await bcrypt.compare(
@@ -54,7 +54,7 @@ export class AuthService {
     )
 
     if (!passwordMatches) {
-      throw new UnauthorizedException("Invalid credentials.")
+      throw new UnauthorizedException("Credenciais inválidas.")
     }
 
     return this.buildToken(user.id, user.email)

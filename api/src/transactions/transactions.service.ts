@@ -20,7 +20,7 @@ export class TransactionsService {
     })
 
     if (!account) {
-      throw new BadRequestException("Invalid account.")
+      throw new BadRequestException("Conta inválida.")
     }
 
     return account
@@ -33,7 +33,7 @@ export class TransactionsService {
     })
 
     if (!category) {
-      throw new BadRequestException("Invalid category.")
+      throw new BadRequestException("Categoria inválida.")
     }
 
     return category
@@ -48,7 +48,7 @@ export class TransactionsService {
     })
 
     if (!paymentMethod) {
-      throw new BadRequestException("Invalid payment method.")
+      throw new BadRequestException("Forma de pagamento inválida.")
     }
 
     return paymentMethod
