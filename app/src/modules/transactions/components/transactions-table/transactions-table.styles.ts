@@ -47,7 +47,29 @@ export const BodyCell = styled.td`
   white-space: nowrap;
 `
 
-export const DescriptionCell = styled.span`
+export const DescriptionWrapper = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing["2"]};
+`
+
+export const TransferIconBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: ${({ theme }) => theme.borderRadius.full};
+  background: ${({ theme }) => theme.colors.transaction.TRANSFER.soft};
+  color: ${({ theme }) => theme.colors.transaction.TRANSFER.color};
+  flex-shrink: 0;
+`
+
+export const MutedText = styled.span`
+  color: ${({ theme }) => theme.colors.textMuted};
+`
+
+export const TableCell = styled.span`
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
 `
 

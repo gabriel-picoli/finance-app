@@ -1,18 +1,25 @@
 "use client"
 
-import { IconArrowRight, IconEdit, IconTrash } from "@tabler/icons-react"
+import {
+  IconArrowRight,
+  IconArrowsLeftRight,
+  IconEdit,
+  IconTrash,
+} from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
 
+import { Tooltip } from "@/components/tooltip/tooltip"
 import { formatCurrency } from "@/utils/currency.utils"
 import { formatDateShort } from "@/utils/date.utils"
 
 import type { TimelineItem } from "../../types/timeline-item.types"
 import {
   AmountCell,
-  DescriptionCell,
+  DescriptionWrapper,
   RowActionButton,
   RowActions,
-  TransferBadge,
+  TableCell,
+  TransferIconBadge,
 } from "./transactions-table.styles"
 
 type ColumnActions = {
@@ -40,14 +47,24 @@ export function buildColumns({
 
         if (item.kind === "transfer") {
           return (
-            <DescriptionCell>
-              <TransferBadge>Transferência</TransferBadge>{" "}
-              {item.data.description ?? "Entre contas"}
-            </DescriptionCell>
+            <DescriptionWrapper>
+              <Tooltip
+                info="Indica uma transferência entre contas."
+                placement="top"
+              >
+                <TransferIconBadge>
+                  <IconArrowsLeftRight size={13} stroke={2} />
+                </TransferIconBadge>
+              </Tooltip>
+
+              <TableCell>
+                {item.data.description || "Transferência entre contas"}
+              </TableCell>
+            </DescriptionWrapper>
           )
         }
 
-        return <DescriptionCell>{item.data.description}</DescriptionCell>
+        return <TableCell>{item.data.description}</TableCell>
       },
     },
     {
@@ -55,7 +72,10 @@ export function buildColumns({
       header: "Categoria",
       cell: ({ row }) => {
         const item = row.original
-        if (item.kind === "transfer") return "—"
+        if (item.kind === "transfer") {
+          return <TableCell>Transferência</TableCell>
+        }
+
         return item.data.category?.name ?? "—"
       },
     },
@@ -130,6 +150,7 @@ export function buildColumns({
             >
               <IconEdit size={15} stroke={1.75} />
             </RowActionButton>
+
             <RowActionButton
               type="button"
               $danger

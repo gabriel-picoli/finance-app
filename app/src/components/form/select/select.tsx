@@ -9,6 +9,8 @@ import {
   type FieldValues,
 } from "react-hook-form"
 
+import { Tooltip } from "@/components/tooltip/tooltip"
+
 import {
   ErrorText,
   FieldContainer,
@@ -137,7 +139,26 @@ export function Select<T extends FieldValues>({
                   onClick={() => !disabled && setIsOpen((prev) => !prev)}
                 >
                   <TriggerValue $isPlaceholder={!selectedOption}>
-                    {selectedOption ? selectedOption.label : placeholder}
+                    {selectedOption ? (
+                      <Tooltip
+                        content={selectedOption.label}
+                        placement="top"
+                        fullWidth
+                        onlyWhenTruncated
+                      >
+                        <span
+                          style={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {selectedOption.label}
+                        </span>
+                      </Tooltip>
+                    ) : (
+                      placeholder
+                    )}
                   </TriggerValue>
 
                   <ChevronSlot $isOpen={isOpen}>
@@ -179,10 +200,16 @@ export function Select<T extends FieldValues>({
                               setIsOpen(false)
                             }}
                           >
-                            <OptionLabel>{option.label}</OptionLabel>
-                            {isSelected && (
-                              <IconCheck size={15} />
-                            )}
+                            <Tooltip
+                              content={option.label}
+                              placement="left"
+                              fullWidth
+                              onlyWhenTruncated
+                            >
+                              <OptionLabel>{option.label}</OptionLabel>
+                            </Tooltip>
+
+                            {isSelected && <IconCheck size={15} />}
                           </OptionItem>
                         )
                       })
