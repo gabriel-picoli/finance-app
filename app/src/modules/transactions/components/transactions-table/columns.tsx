@@ -99,6 +99,31 @@ export function buildColumns({
       },
     },
     {
+      id: "institution",
+      header: "Instituição",
+      cell: ({ row }) => {
+        const item = row.original
+
+        if (item.kind === "transfer") {
+          const from = item.data.fromAccount?.institution
+          const to = item.data.toAccount?.institution
+
+          if (!from && !to) return "—"
+          if (from === to) return from
+
+          return (
+            <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              {from ?? "—"}
+              <IconArrowRight size={12} />
+              {to ?? "—"}
+            </span>
+          )
+        }
+
+        return item.data.account?.institution ?? "—"
+      },
+    },
+    {
       id: "amount",
       header: "Valor",
       cell: ({ row }) => {
