@@ -211,6 +211,7 @@ export function AssetRow({ asset }: AssetRowProps) {
                         >
                           Não
                         </ConfirmButton>
+
                         <ConfirmButton
                           type="button"
                           $solid
@@ -219,7 +220,7 @@ export function AssetRow({ asset }: AssetRowProps) {
                           }
                           disabled={deletePositionMutation.isPending}
                         >
-                          Remover
+                          Sim
                         </ConfirmButton>
                       </ConfirmActions>
                     </DeleteConfirmOverlay>
