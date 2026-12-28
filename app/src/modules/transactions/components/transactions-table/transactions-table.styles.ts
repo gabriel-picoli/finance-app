@@ -5,6 +5,7 @@ import { TransactionType } from "@/modules/categories/types/category.types"
 export const TableWrapper = styled.div`
   width: 100%;
   overflow-x: auto;
+  background-color: ${({ theme }) => theme.colors.background};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   border: 1px solid ${({ theme }) => theme.colors.border};
 `

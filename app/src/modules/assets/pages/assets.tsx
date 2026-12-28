@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header"
 import { Tabs } from "@/components/tabs"
 
 import { AssetsList } from "../components/assets-list/assets-list"
+import { AssetsSkeleton } from "../components/assets-skeleton/assets-skeleton"
 import { PortfolioPieChart } from "../components/portfolio-pie-chart/portfolio-pie-chart"
 import {
   useAssetsQuery,
@@ -115,7 +116,7 @@ export default function AssetsPage() {
         subtitle="Ações, fundos imobiliários e renda fixa, tudo em um lugar."
       />
 
-      {isLoading && <LoadingState>Carregando carteira...</LoadingState>}
+      {isLoading && <AssetsSkeleton />}
 
       {!isLoading && assets && (
         <ContentGrid>

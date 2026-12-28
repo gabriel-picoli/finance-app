@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header"
 import { SettingsManager } from "@/modules/settings/components/settings-manager/settings-manager"
 import { useCreateDrawer } from "@/providers/create-drawer"
 
+import { TransactionsSkeleton } from "../components/transactions-skeleton/transactions-skeleton"
 import { TransactionsTable } from "../components/transactions-table"
 import { useTransactionsQuery } from "../queries/transactions.queries"
 import {
@@ -15,6 +16,7 @@ import {
 
 export default function TransactionsPage() {
   const { data: transactions, isLoading } = useTransactionsQuery()
+
   const { open } = useCreateDrawer()
 
   function handleManageSettings() {
@@ -34,11 +36,9 @@ export default function TransactionsPage() {
         }
       />
 
-      {isLoading && <LoadingState>Carregando transações...</LoadingState>}
+      {isLoading && <TransactionsSkeleton />}
 
-      {!isLoading && transactions && (
-        <TransactionsTable transactions={transactions} />
-      )}
+      {!isLoading && transactions && <TransactionsTable />}
     </>
   )
 }

@@ -9,12 +9,12 @@ import { PageHeader } from "@/components/layout/page-header"
 import { formatCurrency } from "@/utils/currency.utils"
 
 import { AccountCard } from "../components/account-card"
+import { AccountsSkeleton } from "../components/accounts-skeleton"
 import { useAccountsQuery } from "../queries/accounts.queries"
 import { AccountType } from "../types/account.types"
 import {
   AccountSection,
   AccountsGrid,
-  LoadingState,
   SectionCount,
   SectionHeader,
   SectionSubtotal,
@@ -104,7 +104,7 @@ export default function AccountsPage() {
         }
       />
 
-      {isLoading && <LoadingState>Carregando contas...</LoadingState>}
+      {isLoading && <AccountsSkeleton />}
 
       {!isLoading && accounts && accounts.length === 0 && (
         <EmptyState
