@@ -17,7 +17,6 @@ import {
   EmptyChartText,
   FilterChip,
   FilterRow,
-  LoadingState,
   MainColumn,
   SectionCard,
   SectionHeader,
@@ -61,7 +60,7 @@ export default function AssetsPage() {
       percentage: item.percentage,
     })) ?? []
 
-  // já deriva direto de filteredAssets, refletindo o filtro da lista
+  // ja deriva direto de filteredAssets, refletindo o filtro da lista
   const { segmentSlices, segmentTotal } = useMemo(() => {
     const withSegment = filteredAssets.filter((asset) => asset.segment)
 
