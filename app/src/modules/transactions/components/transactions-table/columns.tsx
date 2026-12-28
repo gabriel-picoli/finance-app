@@ -1,113 +1,146 @@
 "use client"
 
-import { IconEdit, IconTrash } from "@tabler/icons-react"
+import { IconArrowRight, IconEdit, IconTrash } from "@tabler/icons-react"
 import type { ColumnDef } from "@tanstack/react-table"
 
 import { formatCurrency } from "@/utils/currency.utils"
 import { formatDateShort } from "@/utils/date.utils"
-import { formatTime } from "@/utils/time.utils"
 
-import type { Transaction } from "../../types/transaction.types"
+import type { TimelineItem } from "../../types/timeline-item.types"
 import {
   AmountCell,
   DescriptionCell,
   RowActionButton,
   RowActions,
+  TransferBadge,
 } from "./transactions-table.styles"
 
 type ColumnActions = {
-  onEdit: (transaction: Transaction) => void
-  onDelete: (transaction: Transaction) => void
+  onEditTransaction: (id: string) => void
+  onDeleteTransaction: (id: string) => void
+  onDeleteTransfer: (id: string) => void
 }
 
 export function buildColumns({
-  onEdit,
-  onDelete,
-}: ColumnActions): ColumnDef<Transaction>[] {
+  onEditTransaction,
+  onDeleteTransaction,
+  onDeleteTransfer,
+}: ColumnActions): ColumnDef<TimelineItem>[] {
   return [
     {
-      accessorKey: "date",
+      id: "date",
       header: "Data",
+      cell: ({ row }) => formatDateShort(row.original.data.date),
+    },
+    {
+      id: "description",
+      header: "Descrição",
       cell: ({ row }) => {
-        const dateLabel = formatDateShort(row.original.date)
-        const timeLabel = formatTime(row.original.createdAt)
+        const item = row.original
 
-        return `${dateLabel}, ${timeLabel}`
+        if (item.kind === "transfer") {
+          return (
+            <DescriptionCell>
+              <TransferBadge>Transferência</TransferBadge>{" "}
+              {item.data.description ?? "Entre contas"}
+            </DescriptionCell>
+          )
+        }
+
+        return <DescriptionCell>{item.data.description}</DescriptionCell>
       },
     },
     {
-      accessorKey: "description",
-      header: "Descrição",
-      cell: ({ row }) => (
-        <DescriptionCell>{row.original.description}</DescriptionCell>
-      ),
-    },
-    {
-      accessorKey: "category",
+      id: "category",
       header: "Categoria",
-      cell: ({ row }) => (
-        <DescriptionCell>{row.original.category?.name ?? "—"}</DescriptionCell>
-      ),
+      cell: ({ row }) => {
+        const item = row.original
+        if (item.kind === "transfer") return "—"
+        return item.data.category?.name ?? "—"
+      },
     },
     {
-      accessorKey: "account",
+      id: "account",
       header: "Conta",
-      cell: ({ row }) => (
-        <DescriptionCell>{row.original.account?.name ?? "—"}</DescriptionCell>
-      ),
-    },
-    {
-      accessorKey: "instituition",
-      header: "Instituição",
-      cell: ({ row }) => (
-        <DescriptionCell>
-          {row.original.account?.institution ?? "—"}
-        </DescriptionCell>
-      ),
-    },
-    {
-      accessorKey: "paymentMethod",
-      header: "Pagamento",
-      cell: ({ row }) => (
-        <DescriptionCell>
-          {row.original.paymentMethod?.name ?? "—"}
-        </DescriptionCell>
-      ),
-    },
-    {
-      accessorKey: "amount",
-      header: "Valor",
-      cell: ({ row }) => (
-        <AmountCell $type={row.original.type}>
-          {row.original.type === "INCOME" ? "+" : "-"}
+      cell: ({ row }) => {
+        const item = row.original
 
-          {formatCurrency(row.original.amount)}
-        </AmountCell>
-      ),
+        if (item.kind === "transfer") {
+          return (
+            <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              {item.data.fromAccount?.name}
+              <IconArrowRight size={12} />
+              {item.data.toAccount?.name}
+            </span>
+          )
+        }
+
+        return item.data.account?.name ?? "—"
+      },
+    },
+    {
+      id: "amount",
+      header: "Valor",
+      cell: ({ row }) => {
+        const item = row.original
+
+        if (item.kind === "transfer") {
+          return (
+            <AmountCell $type="TRANSFER">
+              {formatCurrency(item.data.amount)}
+            </AmountCell>
+          )
+        }
+
+        return (
+          <AmountCell $type={item.data.type}>
+            {item.data.type === "INCOME" ? "+" : "-"}
+            {formatCurrency(item.data.amount)}
+          </AmountCell>
+        )
+      },
     },
     {
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <RowActions>
-          <RowActionButton
-            type="button"
-            onClick={() => onEdit(row.original)}
-            aria-label="Editar transação"
-          >
-            <IconEdit size={15} />
-          </RowActionButton>
+      cell: ({ row }) => {
+        const item = row.original
 
-          <RowActionButton
-            type="button"
-            $danger
-            onClick={() => onDelete(row.original)}
-            aria-label="Excluir transação"
-          >
-            <IconTrash size={15} />
-          </RowActionButton>
-        </RowActions>
-      ),
+        if (item.kind === "transfer") {
+          return (
+            <RowActions>
+              <RowActionButton
+                type="button"
+                $danger
+                onClick={() => onDeleteTransfer(item.data.id)}
+                aria-label="Excluir transferência"
+              >
+                <IconTrash size={15} stroke={1.75} />
+              </RowActionButton>
+            </RowActions>
+          )
+        }
+
+        return (
+          <RowActions>
+            <RowActionButton
+              type="button"
+              onClick={() => onEditTransaction(item.data.id)}
+              aria-label="Editar"
+            >
+              <IconEdit size={15} stroke={1.75} />
+            </RowActionButton>
+            <RowActionButton
+              type="button"
+              $danger
+              onClick={() => onDeleteTransaction(item.data.id)}
+              aria-label="Excluir"
+            >
+              <IconTrash size={15} stroke={1.75} />
+            </RowActionButton>
+          </RowActions>
+        )
+      },
     },
   ]
 }

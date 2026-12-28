@@ -32,6 +32,10 @@ export const colors = {
       color: "#8a05be",
       soft: "#ede9fe",
     },
+    TRANSFER: {
+      color: "#2563eb",
+      soft: "#dbeafe",
+    },
   },
 
   chart: {

@@ -9,10 +9,11 @@ import Image from "next/image"
 import { useMemo, useState } from "react"
 
 import { EmptyState } from "@/components/empty-state"
+import { useDeleteTransferMutation } from "@/modules/transfers/queries/transfers.mutations"
 import { useCreateDrawer } from "@/providers/create-drawer"
 
+import { useTimeline } from "../../hooks/useTimeline"
 import { useDeleteTransactionMutation } from "../../queries/transactions.mutations"
-import type { Transaction } from "../../types/transaction.types"
 import { TransactionForm } from "../transactions-form"
 import { buildColumns } from "./columns"
 import {
@@ -28,37 +29,64 @@ import {
   TableWrapper,
 } from "./transactions-table.styles"
 
-type TransactionsTableProps = {
-  transactions: Transaction[]
-}
+export function TransactionsTable() {
+  const { items, isLoading } = useTimeline()
 
-export function TransactionsTable({ transactions }: TransactionsTableProps) {
   const { open, close } = useCreateDrawer()
 
-  const deleteMutation = useDeleteTransactionMutation()
+  const deleteTransactionMutation = useDeleteTransactionMutation()
+  const deleteTransferMutation = useDeleteTransferMutation()
 
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
 
   const columns = useMemo(
     () =>
       buildColumns({
-        onEdit: (transaction) =>
-          open(
-            "Editar transação",
-            <TransactionForm transaction={transaction} onSuccess={close} />,
-          ),
-        onDelete: (transaction) => setConfirmingId(transaction.id),
+        onEditTransaction: (id) => {
+          const transaction = items.find(
+            (i) => i.kind === "transaction" && i.data.id === id,
+          )
+          if (transaction?.kind === "transaction") {
+            open(
+              "Editar transação",
+              <TransactionForm
+                transaction={transaction.data}
+                onSuccess={close}
+              />,
+            )
+          }
+        },
+        onDeleteTransaction: (id) => setConfirmingId(id),
+        onDeleteTransfer: (id) => setConfirmingId(id),
       }),
-    [open, close],
+    [items, open, close],
   )
 
   const table = useReactTable({
-    data: transactions,
+    data: items,
     columns,
     getCoreRowModel: getCoreRowModel(),
   })
 
-  if (transactions.length === 0) {
+  function handleConfirmDelete(id: string) {
+    const item = items.find((i) => i.data.id === id)
+
+    if (!item) return
+
+    if (item.kind === "transaction") {
+      deleteTransactionMutation.mutate(id)
+    } else {
+      deleteTransferMutation.mutate(id)
+    }
+
+    setConfirmingId(null)
+  }
+
+  if (isLoading) {
+    return null
+  }
+
+  if (items.length === 0) {
     return (
       <EmptyState
         illustration={
@@ -97,8 +125,8 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
 
         <tbody>
           {table.getRowModel().rows.map((row) => {
-            const transaction = row.original
-            const isConfirming = confirmingId === transaction.id
+            const item = row.original
+            const isConfirming = confirmingId === item.data.id
             const cells = row.getVisibleCells()
 
             return (
@@ -110,7 +138,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                     {index === cells.length - 1 && (
                       <DeleteConfirmOverlay $visible={isConfirming}>
                         <ConfirmText $visible={isConfirming}>
-                          Remover esta transação?
+                          {item.kind === "transfer"
+                            ? "Remover esta transferência?"
+                            : "Remover esta transação?"}
                         </ConfirmText>
 
                         <ConfirmActions>
@@ -123,10 +153,7 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                           <ConfirmButton
                             type="button"
                             $solid
-                            onClick={() => {
-                              deleteMutation.mutate(transaction.id)
-                              setConfirmingId(null)
-                            }}
+                            onClick={() => handleConfirmDelete(item.data.id)}
                           >
                             Sim
                           </ConfirmButton>

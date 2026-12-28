@@ -7,7 +7,6 @@ import {
   IconEyeOff,
   IconHelpCircle,
   IconLogout,
-  IconPlus,
   IconSearch,
   IconSettings,
   IconUser,
@@ -15,11 +14,14 @@ import {
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
-import { Button } from "@/components/button"
 import { Input } from "@/components/form"
 import { useCreateDrawer } from "@/providers/create-drawer"
 
-import { createActionsByRoute } from "./create-action.config"
+import {
+  CreateActionOption,
+  createActionsByRoute,
+} from "./create-action.config"
+import { CreateActionButton } from "./create-action-button/create-action-button"
 import {
   ActionsGroup,
   Avatar,
@@ -77,7 +79,7 @@ export function Header({
 
   const { open, close } = useCreateDrawer()
 
-  const action = createActionsByRoute[pathname]
+  const options = createActionsByRoute[pathname] ?? []
 
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -110,10 +112,8 @@ export function Header({
     callback?.()
   }
 
-  function handleCreateClick() {
-    if (!action) return
-
-    open(action.title, action.render(close))
+  function handleSelectAction(option: CreateActionOption) {
+    open(option.title, option.render(close))
   }
 
   return (
@@ -139,14 +139,7 @@ export function Header({
             {hideValues ? <IconEyeOff size={18} /> : <IconEye size={18} />}
           </IconButton>
 
-          <Button
-            size="sm"
-            leftIcon={<IconPlus  />}
-            onClick={handleCreateClick}
-            disabled={!action}
-          >
-            {action?.label ?? "Nova transação"}
-          </Button>
+          <CreateActionButton options={options} onSelect={handleSelectAction} />
         </UtilityGroup>
 
         <Divider />

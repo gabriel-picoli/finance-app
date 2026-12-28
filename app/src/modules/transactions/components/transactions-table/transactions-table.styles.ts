@@ -1,6 +1,6 @@
 import styled from "styled-components"
 
-import type { TransactionType } from "../../types/transaction.types"
+import { TransactionType } from "@/modules/categories/types/category.types"
 
 export const TableWrapper = styled.div`
   width: 100%;
@@ -51,12 +51,25 @@ export const DescriptionCell = styled.span`
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
 `
 
-export const AmountCell = styled.span<{ $type: TransactionType }>`
+export const AmountCell = styled.span<{ $type: TransactionType | "TRANSFER" }>`
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-  color: ${({ $type, theme }) =>
-    $type === "INCOME"
-      ? theme.colors.transaction.INCOME.color
-      : theme.colors.transaction.EXPENSE.color};
+  color: ${({ $type, theme }) => {
+    if ($type === "INCOME") return theme.colors.transaction.INCOME.color
+    if ($type === "TRANSFER") return theme.colors.transaction.TRANSFER.color
+    return theme.colors.transaction.EXPENSE.color
+  }};
+`
+
+export const TransferBadge = styled.span`
+  display: inline-flex;
+  padding: 2px 6px;
+  border-radius: ${({ theme }) => theme.borderRadius.full};
+  background: ${({ theme }) => `${theme.colors.info}12`};
+  color: ${({ theme }) => theme.colors.info};
+  font-size: 10px;
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  text-transform: uppercase;
+  margin-right: 4px;
 `
 
 export const RowActions = styled.div`
