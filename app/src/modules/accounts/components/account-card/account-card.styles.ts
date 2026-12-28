@@ -62,7 +62,7 @@ export const AccountIcon = styled.div<{ $color: string }>`
   width: 32px;
   height: 32px;
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  background: ${({ $color }) => `${$color}12`};
+  background: ${({ $color }) => `${$color}`};
   flex-shrink: 0;
 `
 

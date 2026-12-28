@@ -2,6 +2,7 @@
 
 import { IconEdit, IconTrash } from "@tabler/icons-react"
 import { useState } from "react"
+import { useTheme } from "styled-components"
 
 import { Tooltip } from "@/components/tooltip/tooltip"
 import { useCreateDrawer } from "@/providers/create-drawer"
@@ -40,7 +41,10 @@ type AccountCardProps = {
 export function AccountCard({ account }: AccountCardProps) {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
 
+  const theme = useTheme()
+
   const { open, close } = useCreateDrawer()
+
   const deleteMutation = useDeleteAccountMutation()
 
   function handleEdit() {
@@ -64,11 +68,14 @@ export function AccountCard({ account }: AccountCardProps) {
       <CardTop>
         <AccountInfo>
           <AccountIcon $color={color}>
-            <AccountTypeIcon type={account.type} color={color} />
+            <AccountTypeIcon
+              type={account.type}
+              color={theme.colors.background}
+            />
           </AccountIcon>
 
           <NameGroup>
-            <Tooltip content={account.name}>
+            <Tooltip content={account.name} onlyWhenTruncated>
               <AccountName>{account.name}</AccountName>
             </Tooltip>
 
