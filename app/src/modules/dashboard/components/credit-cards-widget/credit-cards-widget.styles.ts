@@ -31,7 +31,7 @@ export const CreditCardVisual = styled.div<{ $color: string }>`
   gap: ${({ theme }) => theme.spacing["4"]};
   padding: ${({ theme }) => theme.spacing["4"]};
   border-radius: ${({ theme }) => theme.borderRadius.md};
-  min-height: 152px;
+  min-height: 172px;
   color: #ffffff;
   background: linear-gradient(
     145deg,

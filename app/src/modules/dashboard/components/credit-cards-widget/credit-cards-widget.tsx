@@ -224,6 +224,7 @@ export function CreditCardsWidget({
             {cards.map((card) => {
               const usedPercent =
                 card.limit > 0 ? (card.invoiceAmount / card.limit) * 100 : 0
+                
               const available = Math.max(card.limit - card.invoiceAmount, 0)
 
               return (
