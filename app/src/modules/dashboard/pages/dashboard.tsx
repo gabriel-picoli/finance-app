@@ -68,7 +68,7 @@ export default function DashboardPage() {
 
   const isCustomRangeReady =
     filter.period !== "custom" || Boolean(filter.from && filter.to)
-    
+
   const { data, isLoading, isError, error, refetch } = useDashboardSummaryQuery(
     filter,
     isCustomRangeReady,
@@ -80,9 +80,8 @@ export default function DashboardPage() {
       <PageHeader
         title="Visão geral"
         subtitle={`${today}${data ? ` · ${data.period.label}` : ""}`}
+        actions={<PeriodFilter onChange={onFilterChange} />}
       />
-
-      <PeriodFilter onChange={onFilterChange} />
 
       {isLoading && <DashboardLoading />}
 

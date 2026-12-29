@@ -104,6 +104,16 @@ export const InputShell = styled.div<InputShellProps>`
       background: ${theme.colors.surface};
       cursor: not-allowed;
     `}
+
+    ${({ $size }) =>
+      $size === "sm" &&
+      css`
+      height: 40px;
+      min-height: 32px;
+      padding-left: 10px;
+      padding-right: 10px;
+      font-size: ${({ theme }) => theme.typography.fontSize.xs};
+    `}
 `
 
 export const BareInput = styled.input<{ $size?: FieldSize }>`

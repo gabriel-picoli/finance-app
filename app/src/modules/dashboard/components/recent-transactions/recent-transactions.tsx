@@ -6,6 +6,7 @@ import {
   IconArrowUpRight,
 } from "@tabler/icons-react"
 
+import { Tooltip } from "@/components/tooltip/tooltip"
 import { formatCurrency } from "@/utils/currency.utils"
 import { formatDateShort } from "@/utils/date.utils"
 
@@ -66,7 +67,10 @@ export function RecentTransactions({
                 </TypeIcon>
 
                 <TransactionMeta>
-                  <TransactionTitle>{tx.title}</TransactionTitle>
+                  <Tooltip content={tx.title} onlyWhenTruncated>
+                    <TransactionTitle>{tx.title}</TransactionTitle>
+                  </Tooltip>
+
                   <TransactionDetails>
                     {tx.category} · {formatDateShort(tx.date)}
                   </TransactionDetails>

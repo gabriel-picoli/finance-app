@@ -1,26 +1,29 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
 import { DateRangeInput } from "@/components/form/date-range-input"
 import type { DateRange } from "@/components/form/date-range-input/date-range-input.utils"
-import { Select } from "@/components/form/select"
 
 import type {
   DashboardFilter,
   DashboardPeriod,
 } from "../../types/dashboard.types"
-import { FilterRow } from "./period-filter.styles"
+import {
+  FilterWrapper,
+  RangeField,
+  SegmentButton,
+  SegmentedControl,
+} from "./period-filter.styles"
 
-const periodOptions = [
+const periodOptions: { value: DashboardPeriod; label: string }[] = [
   { value: "current-month", label: "Mês atual" },
   { value: "previous-month", label: "Mês anterior" },
-  { value: "custom", label: "Intervalo personalizado" },
+  { value: "custom", label: "Personalizado" },
 ]
 
-type FilterFormValues = {
-  period: DashboardPeriod
+type RangeFormValues = {
   range: DateRange
 }
 
@@ -37,14 +40,11 @@ function formatSelectedDate(value: Date) {
 }
 
 export function PeriodFilter({ onChange }: PeriodFilterProps) {
-  const { control } = useForm<FilterFormValues>({
-    defaultValues: {
-      period: "current-month",
-      range: {},
-    },
+  const [period, setPeriod] = useState<DashboardPeriod>("current-month")
+  const { control } = useForm<RangeFormValues>({
+    defaultValues: { range: {} },
   })
-  
-  const period = useWatch({ control, name: "period" })
+
   const range = useWatch({ control, name: "range" })
   const fromTime = range?.from?.getTime()
   const toTime = range?.to?.getTime()
@@ -67,23 +67,32 @@ export function PeriodFilter({ onChange }: PeriodFilterProps) {
   }, [fromTime, onChange, period, toTime])
 
   return (
-    <FilterRow>
-      <Select
-        label="Período"
-        name="period"
-        control={control}
-        options={periodOptions}
-        searchable={false}
-      />
+    <FilterWrapper>
+      <SegmentedControl role="tablist" aria-label="Período do dashboard">
+        {periodOptions.map((option) => (
+          <SegmentButton
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={period === option.value}
+            $active={period === option.value}
+            onClick={() => setPeriod(option.value)}
+          >
+            {option.label}
+          </SegmentButton>
+        ))}
+      </SegmentedControl>
 
       {period === "custom" && (
-        <DateRangeInput
-          label="Intervalo"
-          name="range"
-          control={control}
-          mode="range"
-        />
+        <RangeField>
+          <DateRangeInput
+            name="range"
+            control={control}
+            mode="range"
+            inputSize="sm"
+          />
+        </RangeField>
       )}
-    </FilterRow>
+    </FilterWrapper>
   )
 }

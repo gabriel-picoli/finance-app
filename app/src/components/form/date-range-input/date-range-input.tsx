@@ -38,6 +38,7 @@ type DateRangeInputProps<TFieldValues extends FieldValues> = BaseFieldProps & {
   mode?: "single" | "range"
   placeholder?: string
   disabled?: boolean
+  inputSize?: "sm" | "md"
 }
 
 export function DateRangeInput<TFieldValues extends FieldValues>({
@@ -48,6 +49,7 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
   control,
   mode = "range",
   placeholder,
+  inputSize = "md",
   disabled,
 }: DateRangeInputProps<TFieldValues>) {
   const [isOpen, setIsOpen] = useState(false)
@@ -137,10 +139,11 @@ export function DateRangeInput<TFieldValues extends FieldValues>({
               <InputShell
                 $hasError={Boolean(errorMessage)}
                 $disabled={disabled}
+                $size={inputSize}
                 onClick={handleToggle}
               >
                 <IconSlot>
-                  <IconCalendar size={18} />
+                  <IconCalendar size={inputSize === "sm" ? 15 : 18} />
                 </IconSlot>
 
                 <BareInput
