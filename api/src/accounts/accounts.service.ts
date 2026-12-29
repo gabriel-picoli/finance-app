@@ -1,5 +1,10 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common"
 
+import { AccountType } from "../generated/prisma/enums"
 import { PrismaService } from "../prisma/prisma.service"
 import { CreateAccountDTO } from "./dto/create-account.dto"
 import { UpdateAccountDTO } from "./dto/update-account.dto"
@@ -41,6 +46,18 @@ export class AccountsService {
 
   async update(userId: string, id: string, dto: UpdateAccountDTO) {
     await this.findOne(userId, id) // garante que existe e pertence ao usuario
+
+    if (dto.type && dto.type !== AccountType.BROKERAGE) {
+      const linkedPositions = await this.prisma.assetPosition.count({
+        where: { accountId: id },
+      })
+
+      if (linkedPositions > 0) {
+        throw new ConflictException(
+          "Não é possível alterar o tipo de uma conta com aportes vinculados.",
+        )
+      }
+    }
 
     return this.prisma.account.update({
       where: { id },

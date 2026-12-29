@@ -1,6 +1,9 @@
-import { IsDateString, IsNumber, IsOptional, IsPositive } from "class-validator"
+import { IsDateString, IsNumber, IsPositive, IsUUID } from "class-validator"
 
 export class CreateAssetPositionDTO {
+  @IsUUID()
+  accountId: string
+
   @IsNumber()
   @IsPositive()
   quantity: number
@@ -9,7 +12,6 @@ export class CreateAssetPositionDTO {
   @IsPositive()
   avgPrice: number
 
-  @IsOptional()
   @IsDateString()
-  date?: string
+  date: string
 }

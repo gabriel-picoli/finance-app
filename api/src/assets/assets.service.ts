@@ -6,6 +6,7 @@ import {
 
 import { Prisma } from "../generated/prisma/client"
 import { PrismaService } from "../prisma/prisma.service"
+import { calculateAssetPositionCost } from "../utils/asset-position.utils"
 import { CreateAssetDTO } from "./dto/create-asset.dto"
 import { UpdateAssetDTO } from "./dto/update-asset.dto"
 
@@ -71,11 +72,48 @@ export class AssetsService {
   }
 
   async remove(userId: string, id: string) {
-    await this.ensureOwnership(userId, id)
-
     try {
-      return await this.prisma.asset.delete({
-        where: { id },
+      return await this.prisma.$transaction(async (tx) => {
+        const asset = await tx.asset.findFirst({
+          where: { id, userId },
+          include: {
+            positions: {
+              select: {
+                accountId: true,
+                quantity: true,
+                avgPrice: true,
+              },
+            },
+          },
+        })
+
+        if (!asset) {
+          throw new NotFoundException("Ativo não encontrado.")
+        }
+
+        for (const position of asset.positions) {
+          if (!position.accountId) continue
+
+          const result = await tx.account.updateMany({
+            where: { id: position.accountId, userId },
+            data: {
+              balance: {
+                increment: calculateAssetPositionCost(
+                  position.quantity,
+                  position.avgPrice,
+                ),
+              },
+            },
+          })
+
+          if (result.count === 0) {
+            throw new NotFoundException(
+              "Conta vinculada ao aporte não encontrada.",
+            )
+          }
+        }
+
+        return tx.asset.delete({ where: { id } })
       })
     } catch (error) {
       if (

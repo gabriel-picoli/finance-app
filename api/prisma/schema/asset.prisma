@@ -24,13 +24,16 @@ model Asset {
 }
 
 model AssetPosition {
-    id       String   @id @default(uuid())
-    assetId  String
-    asset    Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
-    quantity Decimal  @db.Decimal(18, 8)
-    avgPrice Decimal  @db.Decimal(14, 4)
-    date     DateTime @default(now())
+    id        String   @id @default(uuid())
+    assetId   String
+    asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+    accountId String?
+    account   Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+    quantity  Decimal  @db.Decimal(18, 8)
+    avgPrice  Decimal  @db.Decimal(14, 4)
+    date      DateTime @default(now())
 
     @@index([assetId])
+    @@index([accountId])
     @@map("asset_positions")
 }
