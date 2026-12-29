@@ -67,7 +67,7 @@ export function BalanceOverview({
     },
     {
       ...kpis.saved,
-      label: "Guardado",
+      label: "Investido",
       isPositive:
         kpis.saved.changePercent === null
           ? null
@@ -101,7 +101,7 @@ export function BalanceOverview({
 
               <LegendItem>
                 <LegendDot $color={theme.colors.chart.saved} />
-                Guardado
+                Investido
               </LegendItem>
             </LegendRow>
           </BalanceTopRow>
@@ -152,7 +152,7 @@ export function BalanceOverview({
                     const labels: Record<string, string> = {
                       income: "Entradas",
                       expense: "Saídas",
-                      saved: "Guardado",
+                      saved: "Investido",
                     }
 
                     const label = String(name ?? "")
