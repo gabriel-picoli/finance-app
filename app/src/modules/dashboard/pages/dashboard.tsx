@@ -23,6 +23,7 @@ import {
   RecentTransactions,
   SideColumn,
 } from "../components"
+import { CreditCardsWidget } from "../components/credit-cards-widget/credit-cards-widget"
 import {
   EmptyContent,
   LoadingCards,
@@ -140,6 +141,8 @@ function DashboardContent({ data }: { data: DashboardSummary }) {
       </MainColumn>
 
       <SideColumn>
+        <CreditCardsWidget />
+
         <AccountsWidget accounts={data.accounts} />
 
         <RecentTransactions

@@ -7,7 +7,7 @@ export const DashboardGrid = styled.div`
   width: 100%;
 
   @media (min-width: ${({ theme }) => theme.breakpoints.xl}) {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 380px;
     align-items: start;
   }
 `
