@@ -1,21 +1,22 @@
 model User {
-    id           String   @id @default(uuid())
-    email        String   @unique
-    passwordHash String
-    name         String
-    createdAt    DateTime @default(now())
-    updatedAt    DateTime @updatedAt
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-    accounts           Account[]
-    categories         Category[]
-    transactions       Transaction[]
-    recurring          RecurringTransaction[]
-    assets             Asset[]
-    transfers          Transfer[]
-    paymentMethods     PaymentMethod[]
-    monthlyBudgets     MonthlyBudget[]
-    investmentGoals    InvestmentGoal[]
-    balanceAdjustments BalanceAdjustment[]
+  accounts           Account[]
+  categories         Category[]
+  transactions       Transaction[]
+  recurring          RecurringTransaction[]
+  assets             Asset[]
+  transfers          Transfer[]
+  paymentMethods     PaymentMethod[]
+  monthlyBudgets     MonthlyBudget[]
+  investmentGoals    InvestmentGoal[]
+  balanceAdjustments BalanceAdjustment[]
+  creditCards        CreditCard[]
 
-    @@map("users")
+  @@map("users")
 }

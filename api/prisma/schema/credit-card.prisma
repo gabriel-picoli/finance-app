@@ -1,0 +1,47 @@
+enum InvoiceStatus {
+    OPEN
+    CLOSED
+    PAID
+}
+
+model CreditCard {
+    id              String        @id @default(uuid())
+    userId          String
+    user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+    paymentMethodId String        @unique
+    paymentMethod   PaymentMethod @relation(fields: [paymentMethodId], references: [id], onDelete: Cascade)
+    name            String
+    institution     String
+    lastDigits      String
+    color           String?
+    limit           Decimal       @db.Decimal(14, 2)
+    closingDay      Int
+    dueDay          Int
+    createdAt       DateTime      @default(now())
+    updatedAt       DateTime      @updatedAt
+
+    invoices Invoice[]
+
+    @@index([userId])
+    @@map("credit_cards")
+}
+
+model Invoice {
+    id             String        @id @default(uuid())
+    creditCardId   String
+    creditCard     CreditCard    @relation(fields: [creditCardId], references: [id], onDelete: Cascade)
+    referenceMonth Int
+    referenceYear  Int
+    closingDate    DateTime
+    dueDate        DateTime
+    status         InvoiceStatus @default(OPEN)
+    totalAmount    Decimal       @default(0) @db.Decimal(14, 2)
+    paidAt         DateTime?
+    createdAt      DateTime      @default(now())
+
+    transactions Transaction[]
+
+    @@unique([creditCardId, referenceMonth, referenceYear])
+    @@index([creditCardId])
+    @@map("invoices")
+}

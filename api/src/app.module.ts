@@ -14,6 +14,7 @@ import { PrismaModule } from "./prisma/prisma.module"
 import { TransactionsModule } from "./transactions/transactions.module"
 import { TransfersModule } from './transfers/transfers.module';
 import { BalanceAdjustmentsModule } from './balance-adjustments/balance-adjustments.module';
+import { CreditCardsModule } from './credit-cards/credit-cards.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { BalanceAdjustmentsModule } from './balance-adjustments/balance-adjustme
     AssetPositionsModule,
     TransfersModule,
     BalanceAdjustmentsModule,
+    CreditCardsModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],

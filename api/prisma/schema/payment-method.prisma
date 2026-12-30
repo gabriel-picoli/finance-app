@@ -1,11 +1,12 @@
 model PaymentMethod {
-    id           String        @id @default(uuid())
-    userId       String
-    user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-    name         String
-    transactions Transaction[]
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  transactions Transaction[]
+  creditCard   CreditCard?
 
-    @@unique([userId, name])
-    @@index([userId])
-    @@map("payment_methods")
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("payment_methods")
 }

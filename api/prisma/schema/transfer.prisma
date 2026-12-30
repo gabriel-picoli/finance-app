@@ -1,16 +1,16 @@
 model Transfer {
-    id            String   @id @default(uuid())
-    userId        String
-    user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-    fromAccountId String
-    fromAccount   Account  @relation("TransferFrom", fields: [fromAccountId], references: [id], onDelete: Cascade)
-    toAccountId   String
-    toAccount     Account  @relation("TransferTo", fields: [toAccountId], references: [id], onDelete: Cascade)
-    amount        Decimal  @db.Decimal(14, 2)
-    description   String?
-    date          DateTime
-    createdAt     DateTime @default(now())
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromAccountId String
+  fromAccount   Account  @relation("TransferFrom", fields: [fromAccountId], references: [id], onDelete: Cascade)
+  toAccountId   String
+  toAccount     Account  @relation("TransferTo", fields: [toAccountId], references: [id], onDelete: Cascade)
+  amount        Decimal  @db.Decimal(14, 2)
+  description   String?
+  date          DateTime
+  createdAt     DateTime @default(now())
 
-    @@index([userId])
-    @@map("transfers")
+  @@index([userId])
+  @@map("transfers")
 }

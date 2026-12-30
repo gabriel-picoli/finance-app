@@ -1,28 +1,28 @@
 model MonthlyBudget {
-    id        String   @id @default(uuid())
-    userId    String
-    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-    year      Int
-    month     Int
-    amount    Decimal  @db.Decimal(14, 2)
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  year      Int
+  month     Int
+  amount    Decimal  @db.Decimal(14, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    @@unique([userId, year, month])
-    @@map("monthly_budgets")
+  @@unique([userId, year, month])
+  @@map("monthly_budgets")
 }
 
 model InvestmentGoal {
-    id         String     @id @default(uuid())
-    userId     String
-    user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-    assetClass AssetClass
-    month      Int?
-    year       Int?
-    amount     Decimal    @db.Decimal(14, 2)
-    createdAt  DateTime   @default(now())
-    updatedAt  DateTime   @updatedAt
+  id         String     @id @default(uuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assetClass AssetClass
+  month      Int?
+  year       Int?
+  amount     Decimal    @db.Decimal(14, 2)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 
-    @@unique([userId, assetClass, year, month])
-    @@map("investment_goals")
+  @@unique([userId, assetClass, year, month])
+  @@map("investment_goals")
 }
