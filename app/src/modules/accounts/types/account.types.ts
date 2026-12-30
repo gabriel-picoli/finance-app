@@ -7,6 +7,7 @@ export type Account = {
   institution: string
   type: AccountType
   balance: number
+  targetAmount: number | null
   color: string | null
   createdAt: string
   updatedAt: string
@@ -17,6 +18,8 @@ export type CreateAccountInput = {
   institution: string
   type: AccountType
   color?: string
+  initialBalance?: number
+  targetAmount?: number
 }
 
 export type UpdateAccountInput = Partial<CreateAccountInput>

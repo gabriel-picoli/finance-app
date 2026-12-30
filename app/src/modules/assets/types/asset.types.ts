@@ -3,6 +3,7 @@ export type AssetClass = "STOCK" | "FII" | "FIXED_INCOME" | "FUND" | "CRYPTO"
 export type AssetPosition = {
   id: string
   assetId: string
+  accountId: string | null
   quantity: number
   avgPrice: number
   date: string
@@ -32,9 +33,10 @@ export type CreateAssetInput = {
 export type UpdateAssetInput = Partial<CreateAssetInput>
 
 export type CreateAssetPositionInput = {
+  accountId: string
   quantity: number
   avgPrice: number
-  date?: string
+  date: string
 }
 
 export type PortfolioClassSummary = {

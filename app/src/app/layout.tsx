@@ -13,7 +13,8 @@ const sora = Sora({
 
 export const metadata: Metadata = {
   title: "FNCE.",
-  description: "Gerenciamento financeiro pessoal",
+  description: "Seu controle financeiro pessoal",
+  manifest: "/site.webmanifest",
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

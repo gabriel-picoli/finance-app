@@ -1,0 +1,15 @@
+model BalanceAdjustment {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  amount    Decimal  @db.Decimal(14, 2)
+  reason    String?
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([accountId])
+  @@map("balance_adjustments")
+}

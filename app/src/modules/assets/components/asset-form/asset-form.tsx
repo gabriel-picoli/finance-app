@@ -7,6 +7,8 @@ import { isApiError } from "@/api"
 import { Button } from "@/components/button"
 import { DrawerFooter } from "@/components/drawer"
 import { CurrencyInput, Input, Select } from "@/components/form"
+import { useAccountsQuery } from "@/modules/accounts/queries/accounts.queries"
+import { getSaoPauloDateString } from "@/utils/date.utils"
 
 import { useCreateAssetPositionMutation } from "../../queries/asset-positions.mutations"
 import {
@@ -28,6 +30,7 @@ type AssetFormProps = {
 
 export function AssetForm({ asset, onSuccess }: AssetFormProps) {
   const isEditing = Boolean(asset)
+  const { data: accounts, isError: accountsError } = useAccountsQuery()
 
   const createAssetMutation = useCreateAssetMutation()
   const updateAssetMutation = useUpdateAssetMutation()
@@ -47,11 +50,21 @@ export function AssetForm({ asset, onSuccess }: AssetFormProps) {
       name: asset?.name ?? "",
       class: asset?.class,
       segment: asset?.segment ?? "",
+      accountId: "",
+      initialQuantity: undefined,
+      initialAvgPrice: undefined,
+      initialDate: getSaoPauloDateString(),
     },
   })
 
   async function onSubmit(values: AssetFormValues) {
-    const { initialQuantity, initialAvgPrice, ...assetData } = values
+    const {
+      initialQuantity,
+      initialAvgPrice,
+      initialDate,
+      accountId,
+      ...assetData
+    } = values
 
     if (isEditing && asset) {
       updateAssetMutation.mutate(
@@ -63,10 +76,15 @@ export function AssetForm({ asset, onSuccess }: AssetFormProps) {
 
     const createdAsset = await createAssetMutation.mutateAsync(assetData)
 
-    if (initialQuantity && initialAvgPrice) {
+    if (initialQuantity && initialAvgPrice && accountId && initialDate) {
       await createPositionMutation.mutateAsync({
         assetId: createdAsset.id,
-        input: { quantity: initialQuantity, avgPrice: initialAvgPrice },
+        input: {
+          accountId,
+          quantity: initialQuantity,
+          avgPrice: initialAvgPrice,
+          date: initialDate,
+        },
       })
     }
 
@@ -120,7 +138,10 @@ export function AssetForm({ asset, onSuccess }: AssetFormProps) {
               step="0.00000001"
               placeholder="0"
               error={errors.initialQuantity?.message}
-              {...register("initialQuantity", { valueAsNumber: true })}
+              {...register("initialQuantity", {
+                setValueAs: (value) =>
+                  value === "" ? undefined : Number(value),
+              })}
             />
 
             <CurrencyInput
@@ -129,6 +150,42 @@ export function AssetForm({ asset, onSuccess }: AssetFormProps) {
               control={control}
               error={errors.initialAvgPrice?.message}
             />
+
+            <Select
+              label="Conta da corretora"
+              name="accountId"
+              control={control}
+              placeholder="Selecione uma conta"
+              searchPlaceholder="Buscar corretora..."
+              options={
+                accounts
+                  ?.filter((account) => account.type === "BROKERAGE")
+                  .map((account) => ({
+                    value: account.id,
+                    label: `${account.institution} - ${account.name}`,
+                  })) ?? []
+              }
+              error={errors.accountId?.message}
+            />
+
+            <Input
+              label="Data do aporte"
+              type="date"
+              error={errors.initialDate?.message}
+              {...register("initialDate")}
+            />
+
+            {accountsError && (
+              <FormError>Não foi possível carregar as contas.</FormError>
+            )}
+
+            {!accountsError &&
+              accounts?.every((account) => account.type !== "BROKERAGE") && (
+                <FormError>
+                  Cadastre uma conta do tipo corretora para adicionar uma
+                  posição inicial.
+                </FormError>
+              )}
           </>
         )}
 

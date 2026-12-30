@@ -1,10 +1,11 @@
 import styled from "styled-components"
 
-import type { TransactionType } from "../../types/transaction.types"
+import { TransactionType } from "@/modules/categories/types/category.types"
 
 export const TableWrapper = styled.div`
   width: 100%;
   overflow-x: auto;
+  background-color: ${({ theme }) => theme.colors.background};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   border: 1px solid ${({ theme }) => theme.colors.border};
 `
@@ -47,16 +48,53 @@ export const BodyCell = styled.td`
   white-space: nowrap;
 `
 
-export const DescriptionCell = styled.span`
+export const DescriptionWrapper = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing["2"]};
+`
+
+export const TransferIconBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: ${({ theme }) => theme.borderRadius.full};
+  background: ${({ theme }) => theme.colors.transaction.TRANSFER.soft};
+  color: ${({ theme }) => theme.colors.transaction.TRANSFER.color};
+  flex-shrink: 0;
+`
+
+export const MutedText = styled.span`
+  color: ${({ theme }) => theme.colors.textMuted};
+`
+
+export const TableCell = styled.span`
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
 `
 
-export const AmountCell = styled.span<{ $type: TransactionType }>`
+export const AmountCell = styled.span<{
+  $type: TransactionType | "REFUND" | "TRANSFER"
+}>`
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-  color: ${({ $type, theme }) =>
-    $type === "INCOME"
-      ? theme.colors.transaction.INCOME.color
-      : theme.colors.transaction.EXPENSE.color};
+  color: ${({ $type, theme }) => {
+    if ($type === "INCOME") return theme.colors.transaction.INCOME.color
+    if ($type === "TRANSFER") return theme.colors.transaction.TRANSFER.color
+    return theme.colors.transaction.EXPENSE.color
+  }};
+`
+
+export const TransferBadge = styled.span`
+  display: inline-flex;
+  padding: 2px 6px;
+  border-radius: ${({ theme }) => theme.borderRadius.full};
+  background: ${({ theme }) => `${theme.colors.info}12`};
+  color: ${({ theme }) => theme.colors.info};
+  font-size: 10px;
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  text-transform: uppercase;
+  margin-right: 4px;
 `
 
 export const RowActions = styled.div`
@@ -85,13 +123,17 @@ export const RowActionButton = styled.button<{ $danger?: boolean }>`
       $danger ? `${theme.colors.danger}14` : theme.colors.surfaceElevated};
   }
 `
-export const DeleteConfirmOverlay = styled.div<{ $visible: boolean }>`
+export const DeleteConfirmOverlay = styled.div<{
+  $visible: boolean
+  $centered?: boolean
+}>`
   position: absolute;
   inset: 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: ${({ $centered }) =>
+    $centered ? "center" : "space-between"};
   gap: ${({ theme }) => theme.spacing["3"]};
   padding: 0 ${({ theme }) => theme.spacing["4"]};
   background: ${({ theme }) => theme.colors.danger};

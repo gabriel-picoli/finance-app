@@ -6,7 +6,9 @@ import { useForm } from "react-hook-form"
 import { isApiError } from "@/api"
 import { Button } from "@/components/button"
 import { DrawerFooter } from "@/components/drawer"
-import { CurrencyInput, Input } from "@/components/form"
+import { CurrencyInput, Input, Select } from "@/components/form"
+import { useAccountsQuery } from "@/modules/accounts/queries/accounts.queries"
+import { getSaoPauloDateString } from "@/utils/date.utils"
 
 import { useCreateAssetPositionMutation } from "../../queries/asset-positions.mutations"
 import {
@@ -26,6 +28,7 @@ export function AssetPositionForm({
   assetTicker,
   onSuccess,
 }: AssetPositionFormProps) {
+  const { data: accounts, isError: accountsError } = useAccountsQuery()
   const mutation = useCreateAssetPositionMutation()
 
   const {
@@ -36,8 +39,10 @@ export function AssetPositionForm({
   } = useForm<AssetPositionFormValues>({
     resolver: zodResolver(assetPositionSchema),
     defaultValues: {
+      accountId: "",
       quantity: 0,
       avgPrice: 0,
+      date: getSaoPauloDateString(),
     },
   })
 
@@ -51,6 +56,34 @@ export function AssetPositionForm({
         <p>
           Registrando novo aporte em <strong>{assetTicker}</strong>
         </p>
+
+        <Select
+          label="Conta da corretora"
+          name="accountId"
+          control={control}
+          placeholder="Selecione uma conta"
+          searchPlaceholder="Buscar corretora..."
+          options={
+            accounts
+              ?.filter((account) => account.type === "BROKERAGE")
+              .map((account) => ({
+                value: account.id,
+                label: `${account.institution} - ${account.name}`,
+              })) ?? []
+          }
+          error={errors.accountId?.message}
+        />
+
+        {accountsError && (
+          <FormError>Não foi possível carregar as contas.</FormError>
+        )}
+
+        {!accountsError &&
+          accounts?.every((account) => account.type !== "BROKERAGE") && (
+            <FormError>
+              Cadastre uma conta do tipo corretora para registrar um aporte.
+            </FormError>
+          )}
 
         <Input
           label="Quantidade"
@@ -66,6 +99,13 @@ export function AssetPositionForm({
           name="avgPrice"
           control={control}
           error={errors.avgPrice?.message}
+        />
+
+        <Input
+          label="Data"
+          type="date"
+          error={errors.date?.message}
+          {...register("date")}
         />
 
         {mutation.isError && isApiError(mutation.error) && (

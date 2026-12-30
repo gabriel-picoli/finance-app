@@ -9,10 +9,13 @@ import Image from "next/image"
 import { useMemo, useState } from "react"
 
 import { EmptyState } from "@/components/empty-state"
+import { LoadingDots } from "@/components/loading-dots"
+import { useDeleteBalanceAdjustmentMutation } from "@/modules/balance-adjustments/queries/balance-adjustments.mutations"
+import { useDeleteTransferMutation } from "@/modules/transfers/queries/transfers.mutations"
 import { useCreateDrawer } from "@/providers/create-drawer"
 
+import { useTimeline } from "../../hooks/useTimeline"
 import { useDeleteTransactionMutation } from "../../queries/transactions.mutations"
-import type { Transaction } from "../../types/transaction.types"
 import { TransactionForm } from "../transactions-form"
 import { buildColumns } from "./columns"
 import {
@@ -28,37 +31,76 @@ import {
   TableWrapper,
 } from "./transactions-table.styles"
 
-type TransactionsTableProps = {
-  transactions: Transaction[]
-}
+export function TransactionsTable() {
+  const [confirmingId, setConfirmingId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
-export function TransactionsTable({ transactions }: TransactionsTableProps) {
+  const { items, isLoading } = useTimeline()
+
   const { open, close } = useCreateDrawer()
 
-  const deleteMutation = useDeleteTransactionMutation()
+  const deleteTransactionMutation = useDeleteTransactionMutation()
+  const deleteTransferMutation = useDeleteTransferMutation()
+  const deleteAdjustmentMutation = useDeleteBalanceAdjustmentMutation()
 
-  const [confirmingId, setConfirmingId] = useState<string | null>(null)
+  function handleConfirmDelete(id: string) {
+    const item = items.find((i) => i.data.id === id)
+
+    if (!item || deletingId) return
+
+    setDeletingId(id)
+
+    const options = {
+      onSettled: () => {
+        setDeletingId(null)
+        setConfirmingId(null)
+      },
+    }
+
+    if (item.kind === "transaction") {
+      deleteTransactionMutation.mutate(id, options)
+    } else if (item.kind === "transfer") {
+      deleteTransferMutation.mutate(id, options)
+    } else {
+      deleteAdjustmentMutation.mutate(id, options)
+    }
+  }
 
   const columns = useMemo(
     () =>
       buildColumns({
-        onEdit: (transaction) =>
-          open(
-            "Editar transação",
-            <TransactionForm transaction={transaction} onSuccess={close} />,
-          ),
-        onDelete: (transaction) => setConfirmingId(transaction.id),
+        onEditTransaction: (id) => {
+          const transaction = items.find(
+            (i) => i.kind === "transaction" && i.data.id === id,
+          )
+          if (transaction?.kind === "transaction") {
+            open(
+              "Editar transação",
+              <TransactionForm
+                transaction={transaction.data}
+                onSuccess={close}
+              />,
+            )
+          }
+        },
+        onDeleteTransaction: (id) => setConfirmingId(id),
+        onDeleteTransfer: (id) => setConfirmingId(id),
+        onDeleteAdjustment: (id) => setConfirmingId(id),
       }),
-    [open, close],
+    [items, open, close],
   )
 
   const table = useReactTable({
-    data: transactions,
+    data: items,
     columns,
     getCoreRowModel: getCoreRowModel(),
   })
 
-  if (transactions.length === 0) {
+  if (isLoading) {
+    return null
+  }
+
+  if (items.length === 0) {
     return (
       <EmptyState
         illustration={
@@ -97,9 +139,18 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
 
         <tbody>
           {table.getRowModel().rows.map((row) => {
-            const transaction = row.original
-            const isConfirming = confirmingId === transaction.id
+            const item = row.original
+            const isConfirming = confirmingId === item.data.id
+            const isDeleting = deletingId === item.data.id
             const cells = row.getVisibleCells()
+
+            const confirmText = isDeleting
+              ? "Removendo..."
+              : item.kind === "transfer"
+                ? "Remover esta transferência?"
+                : item.kind === "adjustment"
+                  ? "Remover este ajuste de saldo?"
+                  : "Remover esta transação?"
 
             return (
               <BodyRow key={row.id}>
@@ -110,26 +161,32 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                     {index === cells.length - 1 && (
                       <DeleteConfirmOverlay $visible={isConfirming}>
                         <ConfirmText $visible={isConfirming}>
-                          Remover esta transação?
+                          {confirmText}
                         </ConfirmText>
 
                         <ConfirmActions>
-                          <ConfirmButton
-                            type="button"
-                            onClick={() => setConfirmingId(null)}
-                          >
-                            Não
-                          </ConfirmButton>
-                          <ConfirmButton
-                            type="button"
-                            $solid
-                            onClick={() => {
-                              deleteMutation.mutate(transaction.id)
-                              setConfirmingId(null)
-                            }}
-                          >
-                            Sim
-                          </ConfirmButton>
+                          {isDeleting ? (
+                            <LoadingDots />
+                          ) : (
+                            <>
+                              <ConfirmButton
+                                type="button"
+                                onClick={() => setConfirmingId(null)}
+                              >
+                                Não
+                              </ConfirmButton>
+
+                              <ConfirmButton
+                                type="button"
+                                $solid
+                                onClick={() =>
+                                  handleConfirmDelete(item.data.id)
+                                }
+                              >
+                                Sim
+                              </ConfirmButton>
+                            </>
+                          )}
                         </ConfirmActions>
                       </DeleteConfirmOverlay>
                     )}

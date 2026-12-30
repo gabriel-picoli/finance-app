@@ -12,17 +12,24 @@ import {
 import { ExpenseNecessity, TransactionType } from "../../generated/prisma/enums"
 
 export class CreateTransactionDTO {
+  @IsOptional()
   @IsUUID()
-  accountId: string
+  accountId?: string
 
+  @IsOptional()
   @IsUUID()
-  categoryId: string
+  categoryId?: string
 
+  @IsOptional()
   @IsUUID()
-  paymentMethodId: string
+  paymentMethodId?: string
 
   @IsEnum(TransactionType)
   type: TransactionType
+
+  @IsOptional()
+  @IsUUID()
+  originalTransactionId?: string
 
   @IsOptional()
   @IsEnum(ExpenseNecessity)

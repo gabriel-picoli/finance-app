@@ -1,6 +1,6 @@
 import styled, { css, DefaultTheme } from "styled-components"
 
-import { TransactionType } from "@/modules/categories/types/category.types"
+import type { TransactionType } from "../../types/transaction.types"
 
 type OptionVariant = TransactionType | "ESSENTIAL" | "NON_ESSENTIAL"
 
@@ -12,7 +12,7 @@ export const FormContainer = styled.form`
 
 export const TypeOptionsRow = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: ${({ theme }) => theme.spacing["2"]};
 `
 
@@ -22,6 +22,8 @@ function getVariantColor(variant: OptionVariant, theme: DefaultTheme) {
       return theme.colors.transaction.INCOME.color
     case "EXPENSE":
       return theme.colors.transaction.EXPENSE.color
+    case "REFUND":
+      return theme.colors.transaction.INCOME.color
     case "ESSENTIAL":
       return theme.colors.chart.palette.amber
     case "NON_ESSENTIAL":

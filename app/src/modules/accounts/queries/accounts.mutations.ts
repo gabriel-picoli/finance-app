@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
+import { dashboardKeys } from "@/modules/dashboard/queries/dashboard.keys"
+
 import { accountsService } from "../services/accounts.service"
 import type {
   CreateAccountInput,
@@ -14,6 +16,7 @@ export function useCreateAccountMutation() {
     mutationFn: (input: CreateAccountInput) => accountsService.create(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -27,6 +30,7 @@ export function useUpdateAccountMutation() {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
       queryClient.invalidateQueries({ queryKey: accountsKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -38,6 +42,7 @@ export function useDeleteAccountMutation() {
     mutationFn: (id: string) => accountsService.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: accountsKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }

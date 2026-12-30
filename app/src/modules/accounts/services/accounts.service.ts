@@ -10,6 +10,7 @@ function normalizeAccount(raw: Account): Account {
   return {
     ...raw,
     balance: Number(raw.balance),
+    targetAmount: raw.targetAmount !== null ? Number(raw.targetAmount) : null,
   }
 }
 

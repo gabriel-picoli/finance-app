@@ -48,10 +48,10 @@ export const TypeIcon = styled.div<{ $type: TransactionType }>`
         background: color-mix(in srgb, ${theme.colors.transaction.INCOME.color} 12%, ${theme.colors.transparent});
       `
     }
-    if ($type === "INVESTMENT") {
+    if ($type === "REFUND") {
       return `
-        color: ${theme.colors.transaction.INVESTMENT.color};
-        background: color-mix(in srgb, ${theme.colors.transaction.INVESTMENT.color} 12%, ${theme.colors.transparent});
+        color: ${theme.colors.transaction.INCOME.color};
+        background: color-mix(in srgb, ${theme.colors.transaction.INCOME.color} 12%, ${theme.colors.transparent});
       `
     }
     return `
@@ -91,7 +91,7 @@ export const TransactionAmount = styled.span<{ $type: TransactionType }>`
 
     if ($type === "EXPENSE") return theme.colors.transaction.EXPENSE.color
 
-    if ($type === "INVESTMENT") return theme.colors.transaction.INVESTMENT.color
+    if ($type === "REFUND") return theme.colors.transaction.INCOME.color
     return theme.colors.text
   }};
 `

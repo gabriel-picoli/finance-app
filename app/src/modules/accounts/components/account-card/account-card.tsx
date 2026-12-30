@@ -1,8 +1,10 @@
 "use client"
 
-import { IconDotsVertical, IconEdit, IconTrash } from "@tabler/icons-react"
-import { useEffect, useRef, useState } from "react"
+import { IconEdit, IconTrash } from "@tabler/icons-react"
+import { useState } from "react"
+import { useTheme } from "styled-components"
 
+import { Tooltip } from "@/components/tooltip/tooltip"
 import { useCreateDrawer } from "@/providers/create-drawer"
 import { formatCurrency } from "@/utils/currency.utils"
 
@@ -10,61 +12,43 @@ import { useDeleteAccountMutation } from "../../queries/accounts.mutations"
 import type { Account } from "../../types/account.types"
 import { AccountForm } from "../account-form"
 import {
-  AccountMeta,
+  AccountIcon,
+  AccountInfo,
   AccountName,
-  ActionsMenu,
   Balance,
   Card,
-  CardBody,
+  CardBottom,
   CardTop,
   ConfirmActions,
-  ConfirmBar,
   ConfirmButton,
+  ConfirmOverlay,
   ConfirmText,
-  Dropdown,
-  DropdownItem,
-  IconBadge,
-  MenuTrigger,
+  InstitutionText,
+  NameGroup,
+  ProgressFill,
+  ProgressLabel,
+  ProgressSection,
+  ProgressTrack,
+  RowActionButton,
+  RowActions,
 } from "./account-card.styles"
-import { AccountTypeIcon, getAccountTypeLabel } from "./account-type-icon"
+import { AccountTypeIcon } from "./account-type-icon"
 
 type AccountCardProps = {
   account: Account
 }
 
 export function AccountCard({ account }: AccountCardProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
 
-  const menuRef = useRef<HTMLDivElement>(null)
+  const theme = useTheme()
 
   const { open, close } = useCreateDrawer()
 
   const deleteMutation = useDeleteAccountMutation()
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false)
-      }
-    }
-
-    if (isMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
-    }
-
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [isMenuOpen])
-
   function handleEdit() {
-    setIsMenuOpen(false)
-
     open("Editar conta", <AccountForm account={account} onSuccess={close} />)
-  }
-
-  function handleDeleteClick() {
-    setIsMenuOpen(false)
-    setIsConfirmingDelete(true)
   }
 
   function handleConfirmDelete() {
@@ -75,75 +59,88 @@ export function AccountCard({ account }: AccountCardProps) {
 
   const color = account.color ?? "#8A05BE"
 
+  const progress = account.targetAmount
+    ? Math.min((account.balance / account.targetAmount) * 100, 100)
+    : 0
+
   return (
-    <Card>
+    <Card $confirming={isConfirmingDelete}>
       <CardTop>
-        <IconBadge $color={color}>
-          <AccountTypeIcon type={account.type} color={color} />
-        </IconBadge>
+        <AccountInfo>
+          <AccountIcon $color={color}>
+            <AccountTypeIcon
+              type={account.type}
+              color={theme.colors.background}
+            />
+          </AccountIcon>
 
-        <ActionsMenu ref={menuRef}>
-          <MenuTrigger
+          <NameGroup>
+            <Tooltip content={account.name} onlyWhenTruncated>
+              <AccountName>{account.name}</AccountName>
+            </Tooltip>
+
+            <InstitutionText>{account.institution}</InstitutionText>
+          </NameGroup>
+        </AccountInfo>
+
+        <RowActions>
+          <RowActionButton
             type="button"
-            aria-label="Mais ações"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
+            onClick={handleEdit}
+            aria-label="Editar conta"
           >
-            <IconDotsVertical size={18} />
-          </MenuTrigger>
+            <IconEdit size={15} stroke={1.75} />
+          </RowActionButton>
 
-          {isMenuOpen && (
-            <Dropdown role="menu">
-              <DropdownItem type="button" role="menuitem" onClick={handleEdit}>
-                <IconEdit size={15} />
-                Editar
-              </DropdownItem>
-
-              <DropdownItem
-                type="button"
-                role="menuitem"
-                $danger
-                onClick={handleDeleteClick}
-              >
-                <IconTrash size={15} />
-                Excluir
-              </DropdownItem>
-            </Dropdown>
-          )}
-        </ActionsMenu>
+          <RowActionButton
+            type="button"
+            $danger
+            onClick={() => setIsConfirmingDelete(true)}
+            aria-label="Excluir conta"
+          >
+            <IconTrash size={15} stroke={1.75} />
+          </RowActionButton>
+        </RowActions>
       </CardTop>
 
-      <CardBody>
-        <AccountName>{account.name}</AccountName>
+      <CardBottom>
+        <Balance>{formatCurrency(account.balance)}</Balance>
 
-        <AccountMeta>
-          {account.institution} · {getAccountTypeLabel(account.type)}
-        </AccountMeta>
-      </CardBody>
+        {account.targetAmount && (
+          <ProgressSection>
+            <ProgressTrack>
+              <ProgressFill $percent={progress} $color={color} />
+            </ProgressTrack>
 
-      <Balance>{formatCurrency(account.balance)}</Balance>
+            <ProgressLabel>
+              {Math.round(progress)}% de {formatCurrency(account.targetAmount)}
+            </ProgressLabel>
+          </ProgressSection>
+        )}
+      </CardBottom>
 
       {isConfirmingDelete && (
-        <ConfirmBar>
-          <ConfirmText>Excluir conta?</ConfirmText>
+        <ConfirmOverlay>
+          <ConfirmText>Remover esta conta?</ConfirmText>
 
           <ConfirmActions>
-            <ConfirmButton
-              type="button"
-              onClick={() => setIsConfirmingDelete(false)}
-            >
-              Cancelar
-            </ConfirmButton>
-
             <ConfirmButton
               type="button"
               $danger
               onClick={handleConfirmDelete}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? "Excluindo..." : "Excluir"}
+              {deleteMutation.isPending ? "Removendo..." : "Sim"}
+            </ConfirmButton>
+
+            <ConfirmButton
+              type="button"
+              onClick={() => setIsConfirmingDelete(false)}
+            >
+              Não
             </ConfirmButton>
           </ConfirmActions>
-        </ConfirmBar>
+        </ConfirmOverlay>
       )}
     </Card>
   )

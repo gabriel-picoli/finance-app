@@ -1,8 +1,11 @@
 "use client"
 
+import { useTheme } from "styled-components"
+
 import { formatCurrency } from "@/utils/currency.utils"
 
 import type { CategorySlice } from "../../types/dashboard.types"
+import { EmptyContent } from "../dashboard-state.styles"
 import { CardHeader, CardSubtitle, CardTitle, DashboardCard } from "../layout"
 import {
   BarSegment,
@@ -23,32 +26,49 @@ interface CategoryBreakdownProps {
 }
 
 export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
+  const theme = useTheme()
+
   const total = categories.reduce((acc, item) => acc + item.amount, 0)
+
+  const palette = Object.values(theme.colors.chart.palette)
+
+  const displayCategories = categories.map((category, index) => ({
+    ...category,
+    color: palette[index % palette.length],
+  }))
+  
+  const positiveCategories = displayCategories.filter(
+    (category) => category.amount > 0,
+  )
 
   return (
     <DashboardCard>
       <CardHeader>
         <div>
           <CardTitle>Gastos por categoria</CardTitle>
-          <CardSubtitle>Distribuição do mês</CardSubtitle>
+          <CardSubtitle>Distribuição do período</CardSubtitle>
         </div>
       </CardHeader>
 
       <TotalValue>{formatCurrency(total)}</TotalValue>
 
-      <StackedBar>
-        {categories.map((cat) => (
-          <BarSegment
-            key={cat.id}
-            $percent={cat.percentage}
-            $color={cat.color}
-            title={`${cat.name}: ${cat.percentage}%`}
-          />
-        ))}
-      </StackedBar>
+      {categories.length === 0 ? (
+        <EmptyContent>Não há despesas no período selecionado.</EmptyContent>
+      ) : (
+        <StackedBar>
+          {positiveCategories.map((cat) => (
+            <BarSegment
+              key={cat.id}
+              $percent={cat.percentage ?? 0}
+              $color={cat.color}
+              title={`${cat.name}: ${cat.percentage}%`}
+            />
+          ))}
+        </StackedBar>
+      )}
 
       <CategoryList>
-        {categories.map((cat) => (
+        {displayCategories.map((cat) => (
           <CategoryRow key={cat.id}>
             <CategoryLeft>
               <CategoryDot $color={cat.color} />
@@ -57,7 +77,11 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
 
             <CategoryRight>
               <CategoryAmount>{formatCurrency(cat.amount)}</CategoryAmount>
-              <CategoryPercent>{cat.percentage}%</CategoryPercent>
+              <CategoryPercent>
+                {cat.percentage === null
+                  ? "—"
+                  : `${Math.round(cat.percentage)}%`}
+              </CategoryPercent>
             </CategoryRight>
           </CategoryRow>
         ))}

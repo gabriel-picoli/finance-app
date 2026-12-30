@@ -6,19 +6,24 @@ enum AccountType {
 }
 
 model Account {
-    id          String      @id @default(uuid())
-    userId      String
-    user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-    name        String
-    institution String
-    type        AccountType
-    balance     Decimal     @default(0) @db.Decimal(14, 2)
-    color       String?
-    createdAt   DateTime    @default(now())
-    updatedAt   DateTime    @updatedAt
+    id           String      @id @default(uuid())
+    userId       String
+    user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+    name         String
+    institution  String
+    type         AccountType
+    balance      Decimal     @default(0) @db.Decimal(14, 2)
+    targetAmount Decimal?    @db.Decimal(14, 2)
+    color        String?
+    createdAt    DateTime    @default(now())
+    updatedAt    DateTime    @updatedAt
 
-    transactions         Transaction[]
-    recurringTransaction RecurringTransaction[]
+    transactions          Transaction[]
+    recurringTransactions RecurringTransaction[]
+    transfersOut          Transfer[]             @relation("TransferFrom")
+    transfersIn           Transfer[]             @relation("TransferTo")
+    assetPositions        AssetPosition[]
+    balanceAdjustments    BalanceAdjustment[]
 
     @@index([userId])
     @@map("accounts")

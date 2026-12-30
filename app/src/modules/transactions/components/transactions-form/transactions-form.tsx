@@ -12,11 +12,14 @@ import { useAccountsQuery } from "@/modules/accounts/queries/accounts.queries"
 import { useCategoriesQuery } from "@/modules/categories/queries/categories.queries"
 import { transactionTypeOptions } from "@/modules/categories/schemas/category.schema"
 import { usePaymentMethodsQuery } from "@/modules/payment-methods/queries/payment-methods.queries"
+import { formatCurrency } from "@/utils/currency.utils"
+import { getSaoPauloDateString } from "@/utils/date.utils"
 
 import {
   useCreateTransactionMutation,
   useUpdateTransactionMutation,
 } from "../../queries/transactions.mutations"
+import { useTransactionsQuery } from "../../queries/transactions.queries"
 import {
   necessityOptions,
   type TransactionFormValues,
@@ -44,6 +47,7 @@ export function TransactionForm({
   const { data: accounts } = useAccountsQuery()
   const { data: categories } = useCategoriesQuery()
   const { data: paymentMethods } = usePaymentMethodsQuery()
+  const { data: transactions } = useTransactionsQuery()
 
   const createMutation = useCreateTransactionMutation()
   const updateMutation = useUpdateTransactionMutation()
@@ -62,25 +66,53 @@ export function TransactionForm({
       categoryId: transaction?.categoryId ?? "",
       paymentMethodId: transaction?.paymentMethodId ?? "",
       type: transaction?.type ?? "EXPENSE",
+      originalTransactionId: transaction?.originalTransactionId ?? undefined,
       necessity: transaction?.necessity ?? undefined,
       description: transaction?.description ?? "",
       amount: transaction?.amount ?? 0,
-      date:
-        transaction?.date?.slice(0, 10) ??
-        new Date().toISOString().slice(0, 10),
+      date: transaction?.date?.slice(0, 10) ?? getSaoPauloDateString(),
     },
   })
 
   const selectedType = watch("type")
+
+  const originalTransactionId = watch("originalTransactionId")
+  const isRefund = selectedType === "REFUND"
+
+  const originalExpenses =
+    transactions?.filter((item) => item.type === "EXPENSE") ?? []
+
+  const selectedOriginal = originalExpenses.find(
+    (item) => item.id === originalTransactionId,
+  )
+  
+  const categoryType = selectedType === "INCOME" ? "INCOME" : "EXPENSE"
+
   const filteredCategories =
-    categories?.filter((c) => c.type === selectedType) ?? []
+    categories?.filter((c) => c.type === categoryType) ?? []
+
   const isExpense = selectedType === "EXPENSE"
+  
+  const typeOptions = [
+    ...transactionTypeOptions,
+    { value: "REFUND" as const, label: "Estorno" },
+  ]
 
   function onSubmit(values: TransactionFormValues) {
-    const payload = {
-      ...values,
-      necessity: values.type === "EXPENSE" ? values.necessity : undefined,
-    }
+    const payload =
+      values.type === "REFUND"
+        ? {
+            type: values.type,
+            originalTransactionId: values.originalTransactionId,
+            description: values.description,
+            amount: values.amount,
+            date: values.date,
+          }
+        : {
+            ...values,
+            necessity: values.type === "EXPENSE" ? values.necessity : undefined,
+            originalTransactionId: undefined,
+          }
 
     if (isEditing && transaction) {
       updateMutation.mutate(
@@ -101,7 +133,7 @@ export function TransactionForm({
           name="type"
           render={({ field }) => (
             <TypeOptionsRow>
-              {transactionTypeOptions.map((option) => (
+              {typeOptions.map((option) => (
                 <TypeOption
                   key={option.value}
                   type="button"
@@ -130,45 +162,86 @@ export function TransactionForm({
           error={errors.amount?.message}
         />
 
-        <Select
-          label="Conta"
-          name="accountId"
-          control={control}
-          placeholder="Selecione uma conta"
-          searchPlaceholder="Buscar conta..."
-          options={
-            accounts?.map((account) => ({
-              value: account.id,
-              label: `${account.institution} - ${account.name}`,
-            })) ?? []
-          }
-        />
+        {isRefund ? (
+          <>
+            <Select
+              label="Despesa original"
+              name="originalTransactionId"
+              control={control}
+              placeholder="Selecione uma despesa"
+              searchPlaceholder="Buscar despesa..."
+              disabled={isEditing}
+              options={originalExpenses
+                .map((expense) => {
+                  const refunded = expense.refunds?.reduce(
+                    (sum, refund) => sum + refund.amount,
+                    0,
+                  )
+                  const available = expense.amount - (refunded ?? 0)
+                  return { expense, available }
+                })
+                .filter(
+                  ({ available, expense }) =>
+                    available > 0 ||
+                    (transaction?.type === "REFUND" &&
+                      expense.id === transaction.originalTransactionId),
+                )
+                .map(({ expense, available }) => ({
+                  value: expense.id,
+                  label: `${expense.description} · ${formatCurrency(available)} disponível`,
+                }))}
+            />
+            {selectedOriginal && (
+              <FormError>
+                Estorno registrado na conta{" "}
+                {selectedOriginal.account?.name ?? "original"} e na categoria{" "}
+                {selectedOriginal.category.name}.
+              </FormError>
+            )}
+          </>
+        ) : (
+          <>
+            <Select
+              label="Conta"
+              name="accountId"
+              control={control}
+              placeholder="Selecione uma conta"
+              searchPlaceholder="Buscar conta..."
+              options={
+                accounts?.map((account) => ({
+                  value: account.id,
+                  label: `${account.institution} - ${account.name}`,
+                })) ?? []
+              }
+            />
 
-        <Select
-          label="Categoria"
-          name="categoryId"
-          control={control}
-          placeholder="Selecione uma categoria"
-          searchPlaceholder="Buscar categoria..."
-          options={filteredCategories.map((category) => ({
-            value: category.id,
-            label: category.name,
-          }))}
-        />
+            <Select
+              label="Categoria"
+              name="categoryId"
+              control={control}
+              placeholder="Selecione uma categoria"
+              searchPlaceholder="Buscar categoria..."
+              options={filteredCategories.map((category) => ({
+                value: category.id,
+                label: category.name,
+              }))}
+            />
 
-        <Select
-          label="Forma de pagamento"
-          name="paymentMethodId"
-          control={control}
-          placeholder="Selecione uma forma de pagamento"
-          searchPlaceholder="Buscar forma de pagamento..."
-          options={
-            paymentMethods?.map((method) => ({
-              value: method.id,
-              label: method.name,
-            })) ?? []
-          }
-        />
+            <Select
+              label="Forma de pagamento"
+              name="paymentMethodId"
+              control={control}
+              placeholder="Selecione uma forma de pagamento"
+              searchPlaceholder="Buscar forma de pagamento..."
+              options={
+                paymentMethods?.map((method) => ({
+                  value: method.id,
+                  label: method.name,
+                })) ?? []
+              }
+            />
+          </>
+        )}
 
         {isExpense && (
           <Controller

@@ -1,4 +1,3 @@
-// account-form.constants.ts
 export const accountColorPalette = [
   "#8A05BE", // roxo (Nubank)
   "#F97316", // laranja (Rico/Inter)

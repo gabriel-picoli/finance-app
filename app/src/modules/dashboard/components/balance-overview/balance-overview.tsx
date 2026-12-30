@@ -32,7 +32,6 @@ import {
 } from "./balance-overview.styles"
 
 interface BalanceOverviewProps {
-  monthLabel: string
   totalBalance: number
   cashflow: CashflowPoint[]
   kpis: {
@@ -43,7 +42,6 @@ interface BalanceOverviewProps {
 }
 
 export function BalanceOverview({
-  monthLabel,
   totalBalance,
   cashflow,
   kpis,
@@ -53,16 +51,27 @@ export function BalanceOverview({
   const kpiItems = [
     {
       ...kpis.income,
-      isPositive: kpis.income.changePercent >= 0,
+      label: "Entradas",
+      isPositive:
+        kpis.income.changePercent === null
+          ? null
+          : kpis.income.changePercent >= 0,
     },
     {
       ...kpis.expense,
-      // para saidas, cair eh positivo
-      isPositive: kpis.expense.changePercent <= 0,
+      label: "Saídas",
+      isPositive:
+        kpis.expense.changePercent === null
+          ? null
+          : kpis.expense.changePercent <= 0,
     },
     {
       ...kpis.saved,
-      isPositive: kpis.saved.changePercent >= 0,
+      label: "Investido",
+      isPositive:
+        kpis.saved.changePercent === null
+          ? null
+          : kpis.saved.changePercent >= 0,
     },
   ]
 
@@ -76,7 +85,7 @@ export function BalanceOverview({
                 {formatCurrency(totalBalance)}
               </TotalBalanceValue>
 
-              <CardSubtitle>Saldo livre em conta · {monthLabel}</CardSubtitle>
+              <CardSubtitle>Saldo livre atual</CardSubtitle>
             </div>
 
             <LegendRow>
@@ -92,7 +101,7 @@ export function BalanceOverview({
 
               <LegendItem>
                 <LegendDot $color={theme.colors.chart.saved} />
-                Guardado
+                Investido
               </LegendItem>
             </LegendRow>
           </BalanceTopRow>
@@ -143,7 +152,7 @@ export function BalanceOverview({
                     const labels: Record<string, string> = {
                       income: "Entradas",
                       expense: "Saídas",
-                      saved: "Guardado",
+                      saved: "Investido",
                     }
 
                     const label = String(name ?? "")
@@ -186,9 +195,15 @@ export function BalanceOverview({
               <KpiLabel>{item.label}</KpiLabel>
               <KpiValue>{formatCurrency(item.value)}</KpiValue>
 
-              <KpiChange $positive={item.isPositive}>
-                {item.changePercent > 0 ? "+" : ""}
-                {item.changePercent.toFixed(1)}% vs. mês anterior
+              <KpiChange
+                $positive={item.changePercent === null ? null : item.isPositive}
+              >
+                {item.changePercent === null
+                  ? item.value > 0 && item.previousValue === 0
+                    ? "Novo"
+                    : "—"
+                  : `${item.changePercent > 0 ? "+" : ""}${item.changePercent.toFixed(1)}%`}{" "}
+                vs. período anterior
               </KpiChange>
             </KpiCard>
           ))}

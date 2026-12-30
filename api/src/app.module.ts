@@ -8,9 +8,12 @@ import { AssetPositionsModule } from "./asset-positions/asset-positions.module"
 import { AssetsModule } from "./assets/assets.module"
 import { AuthModule } from "./auth/auth.module"
 import { CategoriesModule } from "./categories/categories.module"
+import { DashboardModule } from "./dashboard/dashboard.module"
 import { PaymentMethodsModule } from "./payment-methods/payment-methods.module"
 import { PrismaModule } from "./prisma/prisma.module"
 import { TransactionsModule } from "./transactions/transactions.module"
+import { TransfersModule } from './transfers/transfers.module';
+import { BalanceAdjustmentsModule } from './balance-adjustments/balance-adjustments.module';
 
 @Module({
   imports: [
@@ -19,10 +22,13 @@ import { TransactionsModule } from "./transactions/transactions.module"
     AuthModule,
     AccountsModule,
     CategoriesModule,
+    DashboardModule,
     TransactionsModule,
     PaymentMethodsModule,
     AssetsModule,
     AssetPositionsModule,
+    TransfersModule,
+    BalanceAdjustmentsModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],

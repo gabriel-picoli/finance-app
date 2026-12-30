@@ -7,12 +7,13 @@ export const necessityOptions = [
 
 export const transactionSchema = z
   .object({
-    accountId: z.string().min(1, "Selecione uma conta."),
-    categoryId: z.string().min(1, "Selecione uma categoria."),
-    paymentMethodId: z.string().min(1, "Selecione uma forma de pagamento."),
-    type: z.enum(["INCOME", "EXPENSE"], {
+    accountId: z.string().optional(),
+    categoryId: z.string().optional(),
+    paymentMethodId: z.string().optional(),
+    type: z.enum(["INCOME", "EXPENSE", "REFUND"], {
       message: "Selecione um tipo.",
     }),
+    originalTransactionId: z.string().optional(),
     necessity: z.enum(["ESSENTIAL", "NON_ESSENTIAL"]).optional(),
     description: z.string().min(2, "Descrição deve ter ao menos 2 caracteres."),
     amount: z
@@ -20,6 +21,22 @@ export const transactionSchema = z
       .positive("O valor deve ser maior que zero."),
     date: z.string().min(1, "Selecione uma data."),
   })
+  .refine(
+    (data) => data.type !== "REFUND" || Boolean(data.originalTransactionId),
+    {
+      message: "Selecione a despesa original do estorno.",
+      path: ["originalTransactionId"],
+    },
+  )
+  .refine(
+    (data) =>
+      data.type === "REFUND" ||
+      Boolean(data.accountId && data.categoryId && data.paymentMethodId),
+    {
+      message: "Informe conta, categoria e forma de pagamento.",
+      path: ["accountId"],
+    },
+  )
   .refine((data) => data.type !== "EXPENSE" || Boolean(data.necessity), {
     message: "Selecione se o gasto é essencial ou não.",
     path: ["necessity"],

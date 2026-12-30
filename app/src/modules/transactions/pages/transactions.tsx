@@ -2,19 +2,27 @@
 
 import { IconSettings } from "@tabler/icons-react"
 
+import { isApiError } from "@/api"
+import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { SettingsManager } from "@/modules/settings/components/settings-manager/settings-manager"
 import { useCreateDrawer } from "@/providers/create-drawer"
 
+import { TransactionsSkeleton } from "../components/transactions-skeleton/transactions-skeleton"
 import { TransactionsTable } from "../components/transactions-table"
 import { useTransactionsQuery } from "../queries/transactions.queries"
-import {
-  LoadingState,
-  ManageCategoriesButton,
-} from "./transactions-page.styles"
+import { ManageCategoriesButton } from "./transactions-page.styles"
 
 export default function TransactionsPage() {
-  const { data: transactions, isLoading } = useTransactionsQuery()
+  const {
+    data: transactions,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useTransactionsQuery()
+
   const { open } = useCreateDrawer()
 
   function handleManageSettings() {
@@ -34,11 +42,22 @@ export default function TransactionsPage() {
         }
       />
 
-      {isLoading && <LoadingState>Carregando transações...</LoadingState>}
+      {isLoading && <TransactionsSkeleton />}
 
-      {!isLoading && transactions && (
-        <TransactionsTable transactions={transactions} />
+      {!isLoading && isError && (
+        <ErrorState
+          title="Não foi possível carregar suas transações"
+          description={
+            isApiError(error)
+              ? error.message
+              : "Ocorreu um erro inesperado ao buscar suas movimentações. Tente novamente."
+          }
+          onRetry={() => refetch()}
+          isRetrying={isFetching}
+        />
       )}
+
+      {!isLoading && !isError && transactions && <TransactionsTable />}
     </>
   )
 }

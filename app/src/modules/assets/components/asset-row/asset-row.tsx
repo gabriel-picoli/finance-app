@@ -10,6 +10,7 @@ import { useState } from "react"
 
 import { useCreateDrawer } from "@/providers/create-drawer"
 import { formatCurrency } from "@/utils/currency.utils"
+import { formatDateShort } from "@/utils/date.utils"
 
 import { useDeleteAssetPositionMutation } from "../../queries/asset-positions.mutations"
 import { useDeleteAssetMutation } from "../../queries/assets.mutations"
@@ -180,7 +181,7 @@ export function AssetRow({ asset }: AssetRowProps) {
                 return (
                   <PositionRow key={position.id}>
                     <PositionDate>
-                      {new Date(position.date).toLocaleDateString("pt-BR")}
+                      {formatDateShort(position.date)}
                     </PositionDate>
 
                     <span>{position.quantity} un.</span>
@@ -211,6 +212,7 @@ export function AssetRow({ asset }: AssetRowProps) {
                         >
                           Não
                         </ConfirmButton>
+
                         <ConfirmButton
                           type="button"
                           $solid
@@ -219,7 +221,7 @@ export function AssetRow({ asset }: AssetRowProps) {
                           }
                           disabled={deletePositionMutation.isPending}
                         >
-                          Remover
+                          Sim
                         </ConfirmButton>
                       </ConfirmActions>
                     </DeleteConfirmOverlay>

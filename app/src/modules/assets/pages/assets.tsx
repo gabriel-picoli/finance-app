@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from "react"
 
+import { isApiError } from "@/api"
+import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { Tabs } from "@/components/tabs"
 
 import { AssetsList } from "../components/assets-list/assets-list"
+import { AssetsSkeleton } from "../components/assets-skeleton/assets-skeleton"
 import { PortfolioPieChart } from "../components/portfolio-pie-chart/portfolio-pie-chart"
 import {
   useAssetsQuery,
@@ -16,7 +19,6 @@ import {
   EmptyChartText,
   FilterChip,
   FilterRow,
-  LoadingState,
   MainColumn,
   SectionCard,
   SectionHeader,
@@ -35,8 +37,31 @@ const classLabels: Record<string, string> = {
 export default function AssetsPage() {
   const [classFilter, setClassFilter] = useState<string>("ALL")
 
-  const { data: assets, isLoading } = useAssetsQuery()
-  const { data: summary } = usePortfolioSummaryQuery()
+  const {
+    data: assets,
+    isLoading,
+    isError: isAssetsError,
+    error: assetsError,
+    refetch: refetchAssets,
+    isFetching: isFetchingAssets,
+  } = useAssetsQuery()
+
+  const {
+    data: summary,
+    isError: isSummaryError,
+    error: summaryError,
+    refetch: refetchSummary,
+    isFetching: isFetchingSummary,
+  } = usePortfolioSummaryQuery()
+
+  const isError = isAssetsError || isSummaryError
+  const error = assetsError ?? summaryError
+  const isRetrying = isFetchingAssets || isFetchingSummary
+
+  function handleRetry() {
+    if (isAssetsError) refetchAssets()
+    if (isSummaryError) refetchSummary()
+  }
 
   const availableClasses = useMemo(() => {
     if (!assets) return []
@@ -60,7 +85,7 @@ export default function AssetsPage() {
       percentage: item.percentage,
     })) ?? []
 
-  // já deriva direto de filteredAssets, refletindo o filtro da lista
+  // ja deriva direto de filteredAssets, refletindo o filtro da lista
   const { segmentSlices, segmentTotal } = useMemo(() => {
     const withSegment = filteredAssets.filter((asset) => asset.segment)
 
@@ -115,9 +140,22 @@ export default function AssetsPage() {
         subtitle="Ações, fundos imobiliários e renda fixa, tudo em um lugar."
       />
 
-      {isLoading && <LoadingState>Carregando carteira...</LoadingState>}
+      {isLoading && <AssetsSkeleton />}
 
-      {!isLoading && assets && (
+      {!isLoading && isError && (
+        <ErrorState
+          title="Não foi possível carregar sua carteira"
+          description={
+            isApiError(error)
+              ? error.message
+              : "Ocorreu um erro inesperado ao buscar seus ativos. Tente novamente."
+          }
+          onRetry={handleRetry}
+          isRetrying={isRetrying}
+        />
+      )}
+
+      {!isLoading && !isError && assets && (
         <ContentGrid>
           <MainColumn>
             <SectionHeader>
