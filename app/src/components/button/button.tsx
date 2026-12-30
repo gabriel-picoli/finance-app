@@ -1,8 +1,8 @@
 import { forwardRef } from "react"
 
+import { LoadingDots } from "../loading-dots"
 import { IconSlot, StyledButton } from "./button.styles"
 import type { ButtonProps } from "./button.types"
-import { LoadingDots } from "./loading-dots"
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
