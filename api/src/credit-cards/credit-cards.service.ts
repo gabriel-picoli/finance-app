@@ -85,13 +85,10 @@ export class CreditCardsService {
   async remove(userId: string, id: string) {
     const card = await this.ensureOwnership(userId, id)
 
-    if (!card) {
-      throw new NotFoundException("Cartão não encontrado.")
-    }
-
-    // apagar o cartão tambem remove o payment method vinculado (cascade)
-    return this.prisma.creditCard.delete({
-      where: { id },
+    // como o cascade esta em CreditCard -> PaymentMethod,
+    // deletar o PaymentMethod remove os dois automaticamente
+    return this.prisma.paymentMethod.delete({
+      where: { id: card.paymentMethodId },
     })
   }
 
