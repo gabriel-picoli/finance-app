@@ -4,7 +4,9 @@ import { IconWallet } from "@tabler/icons-react"
 import Image from "next/image"
 import { useMemo } from "react"
 
+import { isApiError } from "@/api"
 import { EmptyState } from "@/components/empty-state"
+import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { formatCurrency } from "@/utils/currency.utils"
 
@@ -43,7 +45,14 @@ const ACCOUNT_TYPE_ORDER: AccountType[] = [
 ]
 
 export default function AccountsPage() {
-  const { data: accounts, isLoading } = useAccountsQuery()
+  const {
+    data: accounts,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useAccountsQuery()
 
   const total =
     accounts?.reduce((sum, account) => sum + account.balance, 0) ?? 0
@@ -88,6 +97,7 @@ export default function AccountsPage() {
         title="Contas e caixinhas"
         subtitle="Acompanhe onde seu dinheiro está, banco por banco."
         actions={
+          !isError &&
           accounts &&
           accounts.length > 0 && (
             <TotalSummary>
@@ -106,7 +116,20 @@ export default function AccountsPage() {
 
       {isLoading && <AccountsSkeleton />}
 
-      {!isLoading && accounts && accounts.length === 0 && (
+      {isError && (
+        <ErrorState
+          title="Não foi possível carregar suas contas"
+          description={
+            isApiError(error)
+              ? error.message
+              : "Ocorreu um erro inesperado ao buscar suas contas. Tente novamente."
+          }
+          onRetry={() => refetch()}
+          isRetrying={isFetching}
+        />
+      )}
+
+      {!isLoading && !isError && accounts && accounts.length === 0 && (
         <EmptyState
           illustration={
             <Image
@@ -121,7 +144,7 @@ export default function AccountsPage() {
         />
       )}
 
-      {!isLoading && sections.length > 0 && (
+      {!isLoading && !isError && sections.length > 0 && (
         <SectionsContainer>
           {sections.map((section) => (
             <AccountSection key={section.type}>

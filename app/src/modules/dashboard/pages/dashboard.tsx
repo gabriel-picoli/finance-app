@@ -5,7 +5,7 @@ import { useCallback, useState } from "react"
 import { useTheme } from "styled-components"
 
 import { isApiError } from "@/api"
-import { Button } from "@/components/button"
+import { ErrorState } from "@/components/error-state"
 import { PageHeader } from "@/components/layout/page-header"
 import { Skeleton } from "@/components/skeleton-loading"
 import { formatFullDate } from "@/utils/date.utils"
@@ -27,7 +27,6 @@ import { CreditCardsWidget } from "../components/credit-cards-widget/credit-card
 import {
   EmptyContent,
   LoadingCards,
-  StateMessage,
 } from "../components/dashboard-state.styles"
 import { PeriodFilter } from "../components/period-filter"
 import { useDashboardSummaryQuery } from "../queries/dashboard.queries"
@@ -70,10 +69,8 @@ export default function DashboardPage() {
   const isCustomRangeReady =
     filter.period !== "custom" || Boolean(filter.from && filter.to)
 
-  const { data, isLoading, isError, error, refetch } = useDashboardSummaryQuery(
-    filter,
-    isCustomRangeReady,
-  )
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useDashboardSummaryQuery(filter, isCustomRangeReady)
   const today = formatFullDate()
 
   return (
@@ -87,16 +84,16 @@ export default function DashboardPage() {
       {isLoading && <DashboardLoading />}
 
       {isError && (
-        <StateMessage role="alert">
-          <div>
-            {isApiError(error)
+        <ErrorState
+          title="Não foi possível carregar o dashboard"
+          description={
+            isApiError(error)
               ? error.message
-              : "Não foi possível carregar o dashboard."}
-          </div>
-          <Button type="button" onClick={() => refetch()}>
-            Tentar novamente
-          </Button>
-        </StateMessage>
+              : "Ocorreu um erro inesperado ao buscar seus dados. Tente novamente."
+          }
+          onRetry={() => refetch()}
+          isRetrying={isFetching}
+        />
       )}
 
       {filter.period === "custom" && !isCustomRangeReady && (
