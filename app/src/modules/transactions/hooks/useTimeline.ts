@@ -2,6 +2,7 @@
 
 import { useMemo } from "react"
 
+import { useBalanceAdjustmentsQuery } from "@/modules/balance-adjustments/queries/balance-adjustments.queries"
 import { useTransfersQuery } from "@/modules/transfers/queries/transfers.queries"
 
 import { useTransactionsQuery } from "../queries/transactions.queries"
@@ -10,6 +11,7 @@ import type { TimelineItem } from "../types/timeline-item.types"
 export function useTimeline() {
   const transactionsQuery = useTransactionsQuery()
   const transfersQuery = useTransfersQuery()
+  const adjustmentsQuery = useBalanceAdjustmentsQuery()
 
   const items = useMemo<TimelineItem[]>(() => {
     const transactionItems: TimelineItem[] = (transactionsQuery.data ?? []).map(
@@ -20,14 +22,21 @@ export function useTimeline() {
       (data) => ({ kind: "transfer", data }),
     )
 
-    return [...transactionItems, ...transferItems].sort(
+    const adjustmentItems: TimelineItem[] = (adjustmentsQuery.data ?? []).map(
+      (data) => ({ kind: "adjustment", data }),
+    )
+
+    return [...transactionItems, ...transferItems, ...adjustmentItems].sort(
       (a, b) =>
         new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
     )
-  }, [transactionsQuery.data, transfersQuery.data])
+  }, [transactionsQuery.data, transfersQuery.data, adjustmentsQuery.data])
 
   return {
     items,
-    isLoading: transactionsQuery.isLoading || transfersQuery.isLoading,
+    isLoading:
+      transactionsQuery.isLoading ||
+      transfersQuery.isLoading ||
+      adjustmentsQuery.isLoading,
   }
 }

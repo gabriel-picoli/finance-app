@@ -123,13 +123,17 @@ export const RowActionButton = styled.button<{ $danger?: boolean }>`
       $danger ? `${theme.colors.danger}14` : theme.colors.surfaceElevated};
   }
 `
-export const DeleteConfirmOverlay = styled.div<{ $visible: boolean }>`
+export const DeleteConfirmOverlay = styled.div<{
+  $visible: boolean
+  $centered?: boolean
+}>`
   position: absolute;
   inset: 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: ${({ $centered }) =>
+    $centered ? "center" : "space-between"};
   gap: ${({ theme }) => theme.spacing["3"]};
   padding: 0 ${({ theme }) => theme.spacing["4"]};
   background: ${({ theme }) => theme.colors.danger};

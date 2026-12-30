@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  IconAdjustments,
   IconArrowRight,
   IconArrowsLeftRight,
   IconEdit,
@@ -26,12 +27,14 @@ type ColumnActions = {
   onEditTransaction: (id: string) => void
   onDeleteTransaction: (id: string) => void
   onDeleteTransfer: (id: string) => void
+  onDeleteAdjustment: (id: string) => void
 }
 
 export function buildColumns({
   onEditTransaction,
   onDeleteTransaction,
   onDeleteTransfer,
+  onDeleteAdjustment,
 }: ColumnActions): ColumnDef<TimelineItem>[] {
   return [
     {
@@ -64,6 +67,20 @@ export function buildColumns({
           )
         }
 
+        if (item.kind === "adjustment") {
+          return (
+            <DescriptionWrapper>
+              <Tooltip info="Ajuste manual de saldo." placement="top">
+                <TransferIconBadge>
+                  <IconAdjustments size={13} stroke={2} />
+                </TransferIconBadge>
+              </Tooltip>
+
+              <TableCell>{item.data.reason ?? "Ajuste de saldo"}</TableCell>
+            </DescriptionWrapper>
+          )
+        }
+
         return (
           <TableCell>
             {item.data.type === "REFUND" ? "Estorno · " : ""}
@@ -77,10 +94,9 @@ export function buildColumns({
       header: "Categoria",
       cell: ({ row }) => {
         const item = row.original
-        if (item.kind === "transfer") {
+        if (item.kind === "transfer")
           return <TableCell>Transferência</TableCell>
-        }
-
+        if (item.kind === "adjustment") return <TableCell>Ajuste</TableCell>
         return item.data.category?.name ?? "—"
       },
     },
@@ -98,6 +114,10 @@ export function buildColumns({
               {item.data.toAccount?.name}
             </span>
           )
+        }
+
+        if (item.kind === "adjustment") {
+          return item.data.account?.name ?? "—"
         }
 
         return item.data.account?.name ?? "—"
@@ -125,6 +145,10 @@ export function buildColumns({
           )
         }
 
+        if (item.kind === "adjustment") {
+          return item.data.account?.institution ?? "—"
+        }
+
         return item.data.account?.institution ?? "—"
       },
     },
@@ -137,6 +161,15 @@ export function buildColumns({
         if (item.kind === "transfer") {
           return (
             <AmountCell $type="TRANSFER">
+              {formatCurrency(item.data.amount)}
+            </AmountCell>
+          )
+        }
+
+        if (item.kind === "adjustment") {
+          return (
+            <AmountCell $type={item.data.amount >= 0 ? "INCOME" : "EXPENSE"}>
+              {item.data.amount >= 0 ? "+" : ""}
               {formatCurrency(item.data.amount)}
             </AmountCell>
           )
@@ -166,6 +199,21 @@ export function buildColumns({
                 $danger
                 onClick={() => onDeleteTransfer(item.data.id)}
                 aria-label="Excluir transferência"
+              >
+                <IconTrash size={15} stroke={1.75} />
+              </RowActionButton>
+            </RowActions>
+          )
+        }
+
+        if (item.kind === "adjustment") {
+          return (
+            <RowActions>
+              <RowActionButton
+                type="button"
+                $danger
+                onClick={() => onDeleteAdjustment(item.data.id)}
+                aria-label="Excluir ajuste"
               >
                 <IconTrash size={15} stroke={1.75} />
               </RowActionButton>
