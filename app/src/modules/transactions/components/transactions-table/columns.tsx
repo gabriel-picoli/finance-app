@@ -51,10 +51,7 @@ export function buildColumns({
         if (item.kind === "transfer") {
           return (
             <DescriptionWrapper>
-              <Tooltip
-                info="Indica uma transferência entre contas."
-                placement="top"
-              >
+              <Tooltip info="Transferência entre contas." placement="top">
                 <TransferIconBadge>
                   <IconArrowsLeftRight size={13} stroke={2} />
                 </TransferIconBadge>
