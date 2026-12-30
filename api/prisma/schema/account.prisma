@@ -23,6 +23,7 @@ model Account {
     transfersOut          Transfer[]             @relation("TransferFrom")
     transfersIn           Transfer[]             @relation("TransferTo")
     assetPositions        AssetPosition[]
+    balanceAdjustments    BalanceAdjustment[]
 
     @@index([userId])
     @@map("accounts")
