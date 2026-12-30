@@ -20,12 +20,23 @@ apiClient.interceptors.response.use(
         }
       }
 
+      if (error.response.status >= 500) {
+        return Promise.reject(
+          createApiError({
+            ...error.response.data,
+            message:
+              "Tivemos um problema no servidor. Tente novamente em instantes.",
+          }),
+        )
+      }
+
       return Promise.reject(apiError)
     }
 
     return Promise.reject(
       createApiError({
-        message: "Connection with server failed.",
+        message:
+          "Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.",
         error: "NetworkError",
         statusCode: 0,
       }),
