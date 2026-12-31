@@ -13,6 +13,7 @@ export const transactionSchema = z
     type: z.enum(["INCOME", "EXPENSE", "REFUND"], {
       message: "Selecione um tipo.",
     }),
+
     originalTransactionId: z.string().optional(),
     necessity: z.enum(["ESSENTIAL", "NON_ESSENTIAL"]).optional(),
     description: z.string().min(2, "Descrição deve ter ao menos 2 caracteres."),
@@ -20,6 +21,13 @@ export const transactionSchema = z
       .number({ message: "Informe um valor." })
       .positive("O valor deve ser maior que zero."),
     date: z.string().min(1, "Selecione uma data."),
+    isRecurring: z.boolean().optional(),
+    recurringMonths: z
+      .number()
+      .int()
+      .min(1, "Mínimo de 1 mês.")
+      .max(60, "Máximo de 60 meses.")
+      .optional(),
   })
   .refine(
     (data) => data.type !== "REFUND" || Boolean(data.originalTransactionId),

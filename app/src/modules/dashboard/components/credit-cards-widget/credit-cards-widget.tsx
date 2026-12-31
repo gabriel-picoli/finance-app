@@ -3,6 +3,8 @@
 import { type PointerEvent, useRef, useState } from "react"
 import { useTheme } from "styled-components"
 
+import { Skeleton } from "@/components/skeleton-loading"
+import { useCreditCardsQuery } from "@/modules/credit-cards/queries/credit-cards.queries"
 import { formatCurrency } from "@/utils/currency.utils"
 
 import { EmptyContent } from "../dashboard-state.styles"
@@ -29,65 +31,12 @@ import {
   LimitTrack,
 } from "./credit-cards-widget.styles"
 
-export type CreditCardSummary = {
-  id: string
-  name: string
-  institution: string
-  lastDigits: string
-  color?: string
-  invoiceAmount: number
-  limit: number
-  closingDay: number
-  dueDay: number
-}
-
-const MOCK_CREDIT_CARDS: CreditCardSummary[] = [
-  {
-    id: "card-1",
-    name: "Nubank Ultravioleta",
-    institution: "Nubank",
-    lastDigits: "4821",
-    color: "#820AD1",
-    invoiceAmount: 1842.9,
-    limit: 6500,
-    closingDay: 3,
-    dueDay: 10,
-  },
-  {
-    id: "card-2",
-    name: "Rico Visa Infinite",
-    institution: "Rico",
-    lastDigits: "9034",
-    color: "#FF5200",
-    invoiceAmount: 920.5,
-    limit: 5000,
-    closingDay: 15,
-    dueDay: 22,
-  },
-  {
-    id: "card-3",
-    name: "Inter Black",
-    institution: "Banco Inter",
-    lastDigits: "1178",
-    color: "#1E293B",
-    invoiceAmount: 315.0,
-    limit: 4000,
-    closingDay: 8,
-    dueDay: 15,
-  },
-]
-
-interface CreditCardsWidgetProps {
-  cards?: CreditCardSummary[]
-}
-
-export function CreditCardsWidget({
-  cards = MOCK_CREDIT_CARDS,
-}: CreditCardsWidgetProps) {
+export function CreditCardsWidget() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
 
   const theme = useTheme()
+  const { data: cards = [], isLoading, isError } = useCreditCardsQuery()
 
   const viewportRef = useRef<HTMLDivElement>(null)
 
@@ -97,7 +46,7 @@ export function CreditCardsWidget({
     startScrollLeft: 0,
   })
 
-  const currentCard = cards[activeIndex]
+  const currentCard = cards[activeIndex] ?? cards[0]
 
   function getSlideStep() {
     const el = viewportRef.current
@@ -208,7 +157,11 @@ export function CreditCardsWidget({
         </div>
       </CardHeader>
 
-      {cards.length === 0 ? (
+      {isLoading ? (
+        <Skeleton height="172px" width="100%" />
+      ) : isError ? (
+        <EmptyContent>Não foi possível carregar os cartões.</EmptyContent>
+      ) : cards.length === 0 ? (
         <EmptyContent>Nenhum cartão cadastrado.</EmptyContent>
       ) : (
         <>
@@ -222,10 +175,12 @@ export function CreditCardsWidget({
             onPointerCancel={handlePointerUp}
           >
             {cards.map((card) => {
-              const usedPercent =
-                card.limit > 0 ? (card.invoiceAmount / card.limit) * 100 : 0
-                
-              const available = Math.max(card.limit - card.invoiceAmount, 0)
+              const limit = Number(card.limit)
+              const invoiceAmount = Number(
+                card.currentInvoice?.totalAmount ?? 0,
+              )
+              const usedPercent = limit > 0 ? (invoiceAmount / limit) * 100 : 0
+              const available = Math.max(limit - invoiceAmount, 0)
 
               return (
                 <CardSlide key={card.id} $isSingle={cards.length === 1}>
@@ -242,7 +197,7 @@ export function CreditCardsWidget({
                     <InvoiceSection>
                       <InvoiceLabel>Fatura atual</InvoiceLabel>
                       <InvoiceValue>
-                        {formatCurrency(card.invoiceAmount)}
+                        {formatCurrency(invoiceAmount)}
                       </InvoiceValue>
                     </InvoiceSection>
 

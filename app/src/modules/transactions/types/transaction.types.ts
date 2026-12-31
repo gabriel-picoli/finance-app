@@ -38,6 +38,8 @@ export type CreateTransactionInput = {
   description: string
   amount: number
   date: string
+  isRecurring?: boolean
+  recurringMonths?: number
 }
 
 export type UpdateTransactionInput = Partial<CreateTransactionInput>

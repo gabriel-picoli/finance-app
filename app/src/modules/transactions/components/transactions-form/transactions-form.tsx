@@ -8,6 +8,7 @@ import { Button } from "@/components/button"
 import { DrawerFooter } from "@/components/drawer"
 import { CurrencyInput, Input, Select } from "@/components/form"
 import { DateRangeInput } from "@/components/form/date-range-input"
+import { Toggle } from "@/components/form/toggle"
 import { useAccountsQuery } from "@/modules/accounts/queries/accounts.queries"
 import { useCategoriesQuery } from "@/modules/categories/queries/categories.queries"
 import { transactionTypeOptions } from "@/modules/categories/schemas/category.schema"
@@ -79,20 +80,24 @@ export function TransactionForm({
   const originalTransactionId = watch("originalTransactionId")
   const isRefund = selectedType === "REFUND"
 
+  const isRecurring = watch("isRecurring")
+
+  const showRecurringOption = !isEditing && !isRefund
+
   const originalExpenses =
     transactions?.filter((item) => item.type === "EXPENSE") ?? []
 
   const selectedOriginal = originalExpenses.find(
     (item) => item.id === originalTransactionId,
   )
-  
+
   const categoryType = selectedType === "INCOME" ? "INCOME" : "EXPENSE"
 
   const filteredCategories =
     categories?.filter((c) => c.type === categoryType) ?? []
 
   const isExpense = selectedType === "EXPENSE"
-  
+
   const typeOptions = [
     ...transactionTypeOptions,
     { value: "REFUND" as const, label: "Estorno" },
@@ -112,6 +117,11 @@ export function TransactionForm({
             ...values,
             necessity: values.type === "EXPENSE" ? values.necessity : undefined,
             originalTransactionId: undefined,
+            isRecurring: !isEditing ? values.isRecurring : undefined,
+            recurringMonths:
+              !isEditing && values.isRecurring
+                ? values.recurringMonths
+                : undefined,
           }
 
     if (isEditing && transaction) {
@@ -264,7 +274,30 @@ export function TransactionForm({
             )}
           />
         )}
+
         {errors.necessity && <FormError>{errors.necessity.message}</FormError>}
+
+        {showRecurringOption && (
+          <>
+            <Toggle
+              name="isRecurring"
+              control={control}
+              label="Repetir essa transação todo mês?"
+            />
+
+            {isRecurring && (
+              <Input
+                label="Repetir por quantos meses"
+                type="number"
+                min={1}
+                max={60}
+                defaultValue={12}
+                error={errors.recurringMonths?.message}
+                {...register("recurringMonths", { valueAsNumber: true })}
+              />
+            )}
+          </>
+        )}
 
         <DateRangeInput
           label="Data"
