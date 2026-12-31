@@ -47,6 +47,8 @@ const SAVINGS_ACCOUNT_TYPES = new Set<AccountType>([
   AccountType.BROKERAGE,
 ])
 
+const MILLISECONDS_PER_DAY = 86_400_000
+
 const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
   [AssetClass.STOCK]: "Ações",
   [AssetClass.FII]: "FIIs",
@@ -370,7 +372,8 @@ export class DashboardService {
       }
     }
 
-    const days = this.dateNumber(range.to) - this.dateNumber(range.from) + 1
+    const days = this.getRangeDays(range)
+
     const previousTo = addCalendarDays(range.from, -1)
     return {
       from: addCalendarDays(previousTo, -(days - 1)),
@@ -392,7 +395,8 @@ export class DashboardService {
       toAccount: { type: AccountType }
     }>,
   ) {
-    const days = this.dateNumber(range.to) - this.dateNumber(range.from) + 1
+    const days = this.getRangeDays(range)
+    
     const daily = days <= 31
     const points = new Map<
       string,
@@ -599,6 +603,14 @@ export class DashboardService {
 
   private dateNumber(parts: DateParts) {
     return Date.UTC(parts.year, parts.month - 1, parts.day)
+  }
+
+  private getRangeDays(range: DateRange) {
+    return (
+      (this.dateNumber(range.to) - this.dateNumber(range.from)) /
+        MILLISECONDS_PER_DAY +
+      1
+    )
   }
 
   async findMonthlyBudgets(userId: string) {
