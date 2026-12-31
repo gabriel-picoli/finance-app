@@ -1,6 +1,7 @@
 import {
   IconCashBanknoteDollar,
   IconChartPie,
+  IconCreditCard,
   IconLayoutDashboard,
   IconWallet,
 } from "@tabler/icons-react"
@@ -20,6 +21,11 @@ export const sidebarNavItems = [
     label: "Contas e caixinhas",
     href: "/accounts",
     icon: IconWallet,
+  },
+  {
+    label: "Cartões de crédito",
+    href: "/credit-cards",
+    icon: IconCreditCard,
   },
   {
     label: "Investimentos",
