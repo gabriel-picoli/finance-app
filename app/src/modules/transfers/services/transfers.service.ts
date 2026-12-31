@@ -2,6 +2,11 @@ import { apiClient } from "@/api"
 
 import type { CreateTransferInput, Transfer } from "../types/transfer.types"
 
+export type TransfersFilter = {
+  from?: string
+  to?: string
+}
+
 function normalizeTransfer(raw: Transfer): Transfer {
   return {
     ...raw,
@@ -10,9 +15,14 @@ function normalizeTransfer(raw: Transfer): Transfer {
 }
 
 export const transfersService = {
-  findAll: async () => {
-    const { data } = await apiClient.get<Transfer[]>("/transfers")
-    
+  findAll: async (filter?: TransfersFilter) => {
+    const { data } = await apiClient.get<Transfer[]>("/transfers", {
+      params: {
+        from: filter?.from,
+        to: filter?.to,
+      },
+    })
+
     return data.map(normalizeTransfer)
   },
 

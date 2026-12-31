@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   UseGuards,
 } from "@nestjs/common"
 
@@ -28,8 +29,12 @@ export class TransfersController {
   }
 
   @Get()
-  findAll(@CurrentUser() user: AuthenticatedUser) {
-    return this.transfersService.findAll(user.userId)
+  findAll(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query("from") from?: string,
+    @Query("to") to?: string,
+  ) {
+    return this.transfersService.findAll(user.userId, { from, to })
   }
 
   @Get(":id")

@@ -5,6 +5,10 @@ import {
 } from "@nestjs/common"
 
 import { PrismaService } from "../prisma/prisma.service"
+import {
+  getDateRangeFilter,
+  type DateRangeFilter,
+} from "../utils/date.utils"
 import { CreateBalanceAdjustmentDTO } from "./dto/create-balance-adjustment.dto"
 
 @Injectable()
@@ -46,9 +50,14 @@ export class BalanceAdjustmentsService {
     })
   }
 
-  findAll(userId: string) {
+  findAll(userId: string, range?: DateRangeFilter) {
+    const dateFilter = getDateRangeFilter(range)
+
     return this.prisma.balanceAdjustment.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateFilter && { date: dateFilter }),
+      },
       orderBy: { date: "desc" },
       include: { account: true },
     })

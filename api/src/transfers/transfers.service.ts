@@ -5,7 +5,11 @@ import {
 } from "@nestjs/common"
 
 import { PrismaService } from "../prisma/prisma.service"
-import { parseDateInSaoPaulo } from "../utils/date.utils"
+import {
+  getDateRangeFilter,
+  parseDateInSaoPaulo,
+  type DateRangeFilter,
+} from "../utils/date.utils"
 import { CreateTransferDTO } from "./dto/create-transfer.dto"
 
 @Injectable()
@@ -60,9 +64,14 @@ export class TransfersService {
     })
   }
 
-  findAll(userId: string) {
+  findAll(userId: string, range?: DateRangeFilter) {
+    const dateFilter = getDateRangeFilter(range)
+
     return this.prisma.transfer.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateFilter && { date: dateFilter }),
+      },
       orderBy: { date: "desc" },
       include: {
         fromAccount: true,

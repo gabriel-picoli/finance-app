@@ -1,12 +1,16 @@
 import {
+  IsBoolean,
   IsDateString,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsPositive,
   IsString,
   IsUUID,
+  Max,
+  Min,
 } from "class-validator"
 
 import { ExpenseNecessity, TransactionType } from "../../generated/prisma/enums"
@@ -40,9 +44,19 @@ export class CreateTransactionDTO {
   description: string
 
   @IsNumber()
-  @IsPositive() // evita ter duas fontes de verdade com valor negativo pra EXPENSE (que ja diz que eh uma despesa)
+  @IsPositive()
   amount: number
 
   @IsDateString()
   date: string
+
+  @IsOptional()
+  @IsBoolean()
+  isRecurring?: boolean
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  recurringMonths?: number
 }

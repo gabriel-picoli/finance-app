@@ -5,10 +5,21 @@ import type {
   CreateBalanceAdjustmentInput,
 } from "../types/balance-adjustment.types"
 
+export type BalanceAdjustmentsFilter = {
+  from?: string
+  to?: string
+}
+
 export const balanceAdjustmentsService = {
-  findAll: async () => {
+  findAll: async (filter?: BalanceAdjustmentsFilter) => {
     const { data } = await apiClient.get<BalanceAdjustment[]>(
       "/balance-adjustments",
+      {
+        params: {
+          from: filter?.from,
+          to: filter?.to,
+        },
+      },
     )
     return data
   },

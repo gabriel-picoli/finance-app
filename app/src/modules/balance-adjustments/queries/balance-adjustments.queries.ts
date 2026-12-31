@@ -1,11 +1,16 @@
 import { useQuery } from "@tanstack/react-query"
 
-import { balanceAdjustmentsService } from "../services/balance-adjustments.service"
+import {
+  type BalanceAdjustmentsFilter,
+  balanceAdjustmentsService,
+} from "../services/balance-adjustments.service"
 import { balanceAdjustmentsKeys } from "./balance-adjustments.keys"
 
-export function useBalanceAdjustmentsQuery() {
+export function useBalanceAdjustmentsQuery(
+  filter?: BalanceAdjustmentsFilter,
+) {
   return useQuery({
-    queryKey: balanceAdjustmentsKeys.lists(),
-    queryFn: balanceAdjustmentsService.findAll,
+    queryKey: balanceAdjustmentsKeys.list(filter),
+    queryFn: () => balanceAdjustmentsService.findAll(filter),
   })
 }

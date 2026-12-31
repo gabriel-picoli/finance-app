@@ -6,12 +6,13 @@ import { useBalanceAdjustmentsQuery } from "@/modules/balance-adjustments/querie
 import { useTransfersQuery } from "@/modules/transfers/queries/transfers.queries"
 
 import { useTransactionsQuery } from "../queries/transactions.queries"
+import type { TransactionsFilter } from "../services/transactions.service"
 import type { TimelineItem } from "../types/timeline-item.types"
 
-export function useTimeline() {
-  const transactionsQuery = useTransactionsQuery()
-  const transfersQuery = useTransfersQuery()
-  const adjustmentsQuery = useBalanceAdjustmentsQuery()
+export function useTimeline(filter?: TransactionsFilter) {
+  const transactionsQuery = useTransactionsQuery(filter)
+  const transfersQuery = useTransfersQuery(filter)
+  const adjustmentsQuery = useBalanceAdjustmentsQuery(filter)
 
   const items = useMemo<TimelineItem[]>(() => {
     const transactionItems: TimelineItem[] = (transactionsQuery.data ?? []).map(

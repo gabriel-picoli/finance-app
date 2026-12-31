@@ -6,6 +6,11 @@ export type DateParts = {
   day: number
 }
 
+export type DateRangeFilter = {
+  from?: string
+  to?: string
+}
+
 const saoPauloDateFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: SAO_PAULO_TIME_ZONE,
   year: "numeric",
@@ -136,6 +141,19 @@ export function addCalendarDays(value: DateParts, days: number): DateParts {
     year: date.getUTCFullYear(),
     month: date.getUTCMonth() + 1,
     day: date.getUTCDate(),
+  }
+}
+
+export function getDateRangeFilter(range?: DateRangeFilter) {
+  if (!range?.from && !range?.to) return undefined
+
+  return {
+    ...(range.from && { gte: parseDateInSaoPaulo(range.from) }),
+    ...(range.to && {
+      lt: dateAtSaoPauloStartOfDay(
+        formatDateParts(addCalendarDays(parseDateParts(range.to), 1)),
+      ),
+    }),
   }
 }
 

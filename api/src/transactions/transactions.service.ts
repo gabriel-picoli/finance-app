@@ -9,7 +9,10 @@ import { CreditCardsService } from "../credit-cards/credit-cards.service"
 import { Prisma } from "../generated/prisma/client"
 import { TransactionType } from "../generated/prisma/enums"
 import { PrismaService } from "../prisma/prisma.service"
-import { parseDateInSaoPaulo } from "../utils/date.utils"
+import {
+  getDateRangeFilter,
+  parseDateInSaoPaulo,
+} from "../utils/date.utils"
 import { CreateTransactionDTO } from "./dto/create-transaction.dto"
 import { UpdateTransactionDTO } from "./dto/update-transaction.dto"
 
@@ -56,6 +59,7 @@ export class TransactionsService {
 
     return category
   }
+
   private async ensurePaymentMethodOwnership(
     tx: Prisma.TransactionClient,
     userId: string,
@@ -77,146 +81,200 @@ export class TransactionsService {
   }
 
   async create(userId: string, dto: CreateTransactionDTO) {
+    if (dto.isRecurring && dto.type !== TransactionType.REFUND) {
+      return this.createRecurringSeries(userId, dto)
+    }
+
     return this.prisma.$transaction(
-      async (tx) => {
-        if (dto.type === TransactionType.REFUND) {
-          if (!dto.originalTransactionId) {
-            throw new BadRequestException(
-              "Selecione a despesa original do estorno.",
-            )
-          }
-
-          const original = await tx.transaction.findFirst({
-            where: {
-              id: dto.originalTransactionId,
-              userId,
-              type: TransactionType.EXPENSE,
-            },
-            include: { refunds: { select: { amount: true } } },
-          })
-
-          if (!original) {
-            throw new BadRequestException("Despesa original inválida.")
-          }
-
-          const refundedAmount = original.refunds.reduce(
-            (sum, refund) => sum + toCents(Number(refund.amount)),
-            0,
-          )
-          if (
-            refundedAmount + toCents(dto.amount) >
-            toCents(Number(original.amount))
-          ) {
-            throw new BadRequestException(
-              "O total de estornos não pode ultrapassar o valor da despesa.",
-            )
-          }
-
-          const transaction = await tx.transaction.create({
-            data: {
-              userId,
-              accountId: original.accountId,
-              categoryId: original.categoryId,
-              paymentMethodId: original.paymentMethodId,
-              invoiceId: original.invoiceId, // mantem o estorno na mesma fatura
-              type: TransactionType.REFUND,
-              necessity: null,
-              description:
-                dto.description || `Estorno de ${original.description}`,
-              amount: dto.amount,
-              date: parseDateInSaoPaulo(dto.date),
-              originalTransactionId: original.id,
-            },
-          })
-
-          if (original.invoiceId) {
-            // se a despesa original foi no cartao, abate da fatura
-            await tx.invoice.update({
-              where: { id: original.invoiceId },
-              data: { totalAmount: { decrement: dto.amount } },
-            })
-          } else {
-            // senao, devolve o dinheiro para a conta
-            await tx.account.update({
-              where: { id: original.accountId },
-              data: { balance: { increment: dto.amount } },
-            })
-          }
-
-          return transaction
-        }
-
-        if (dto.originalTransactionId) {
-          throw new BadRequestException(
-            "A transação original só pode ser informada em um estorno.",
-          )
-        }
-
-        if (!dto.accountId || !dto.categoryId || !dto.paymentMethodId) {
-          throw new BadRequestException(
-            "Informe conta, categoria e forma de pagamento.",
-          )
-        }
-
-        const account = await this.ensureAccountOwnership(
-          tx,
-          userId,
-          dto.accountId,
-        )
-
-        await this.ensureCategoryOwnership(tx, userId, dto.categoryId, dto.type)
-        await this.ensurePaymentMethodOwnership(tx, userId, dto.paymentMethodId)
-
-        const parsedDate = parseDateInSaoPaulo(dto.date)
-
-        const invoiceId =
-          dto.type === TransactionType.EXPENSE
-            ? await this.resolveInvoiceId(tx, dto.paymentMethodId, parsedDate)
-            : null
-
-        const necessity =
-          dto.type === TransactionType.EXPENSE ? (dto.necessity ?? null) : null
-
-        const transaction = await tx.transaction.create({
-          data: {
-            userId,
-            accountId: dto.accountId,
-            categoryId: dto.categoryId,
-            paymentMethodId: dto.paymentMethodId,
-            invoiceId,
-            type: dto.type,
-            necessity,
-            description: dto.description,
-            amount: dto.amount,
-            date: parsedDate,
-          },
-        })
-
-        if (invoiceId) {
-          await tx.invoice.update({
-            where: { id: invoiceId },
-            data: { totalAmount: { increment: dto.amount } },
-          })
-        } else {
-          await tx.account.update({
-            where: { id: account.id },
-            data: {
-              balance: {
-                increment: this.balanceDelta(dto.type, dto.amount),
-              },
-            },
-          })
-        }
-
-        return transaction
-      },
+      (tx) => this.createOne(tx, userId, dto, dto.date),
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     )
   }
 
-  findAll(userId: string) {
+  // exatamente o corpo que ja existia dentro do create(), so virou metodo
+  // reutilizavel recebendo `tx` e a data da ocorrencia como parametro.
+  private async createOne(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    dto: CreateTransactionDTO,
+    dateString: string,
+  ) {
+    if (dto.type === TransactionType.REFUND) {
+      if (!dto.originalTransactionId) {
+        throw new BadRequestException(
+          "Selecione a despesa original do estorno.",
+        )
+      }
+
+      const original = await tx.transaction.findFirst({
+        where: {
+          id: dto.originalTransactionId,
+          userId,
+          type: TransactionType.EXPENSE,
+        },
+        include: { refunds: { select: { amount: true } } },
+      })
+
+      if (!original) {
+        throw new BadRequestException("Despesa original inválida.")
+      }
+
+      const refundedAmount = original.refunds.reduce(
+        (sum, refund) => sum + toCents(Number(refund.amount)),
+        0,
+      )
+      if (
+        refundedAmount + toCents(dto.amount) >
+        toCents(Number(original.amount))
+      ) {
+        throw new BadRequestException(
+          "O total de estornos não pode ultrapassar o valor da despesa.",
+        )
+      }
+
+      const transaction = await tx.transaction.create({
+        data: {
+          userId,
+          accountId: original.accountId,
+          categoryId: original.categoryId,
+          paymentMethodId: original.paymentMethodId,
+          invoiceId: original.invoiceId,
+          type: TransactionType.REFUND,
+          necessity: null,
+          description: dto.description || `Estorno de ${original.description}`,
+          amount: dto.amount,
+          date: parseDateInSaoPaulo(dateString),
+          originalTransactionId: original.id,
+        },
+      })
+
+      if (original.invoiceId) {
+        await tx.invoice.update({
+          where: { id: original.invoiceId },
+          data: { totalAmount: { decrement: dto.amount } },
+        })
+      } else {
+        await tx.account.update({
+          where: { id: original.accountId },
+          data: { balance: { increment: dto.amount } },
+        })
+      }
+
+      return transaction
+    }
+
+    if (dto.originalTransactionId) {
+      throw new BadRequestException(
+        "A transação original só pode ser informada em um estorno.",
+      )
+    }
+
+    if (!dto.accountId || !dto.categoryId || !dto.paymentMethodId) {
+      throw new BadRequestException(
+        "Informe conta, categoria e forma de pagamento.",
+      )
+    }
+
+    const account = await this.ensureAccountOwnership(tx, userId, dto.accountId)
+
+    await this.ensureCategoryOwnership(tx, userId, dto.categoryId, dto.type)
+    await this.ensurePaymentMethodOwnership(tx, userId, dto.paymentMethodId)
+
+    const parsedDate = parseDateInSaoPaulo(dateString)
+
+    const invoiceId =
+      dto.type === TransactionType.EXPENSE
+        ? await this.resolveInvoiceId(tx, dto.paymentMethodId, parsedDate)
+        : null
+
+    const necessity =
+      dto.type === TransactionType.EXPENSE ? (dto.necessity ?? null) : null
+
+    const transaction = await tx.transaction.create({
+      data: {
+        userId,
+        accountId: dto.accountId,
+        categoryId: dto.categoryId,
+        paymentMethodId: dto.paymentMethodId,
+        invoiceId,
+        type: dto.type,
+        necessity,
+        description: dto.description,
+        amount: dto.amount,
+        date: parsedDate,
+      },
+    })
+
+    if (invoiceId) {
+      await tx.invoice.update({
+        where: { id: invoiceId },
+        data: { totalAmount: { increment: dto.amount } },
+      })
+    } else {
+      await tx.account.update({
+        where: { id: account.id },
+        data: {
+          balance: { increment: this.balanceDelta(dto.type, dto.amount) },
+        },
+      })
+    }
+
+    return transaction
+  }
+
+  // gera N ocorrencias, uma por mes, cada uma numa transaction propria
+  private async createRecurringSeries(
+    userId: string,
+    dto: CreateTransactionDTO,
+  ) {
+    const months = dto.recurringMonths ?? 12
+    const baseDate = parseDateInSaoPaulo(dto.date)
+    const created = []
+
+    for (let i = 0; i < months; i++) {
+      const occurrenceDate = this.addMonthsSafe(baseDate, i)
+      const occurrenceDateString = occurrenceDate.toISOString().slice(0, 10)
+
+      const transaction = await this.prisma.$transaction(
+        (tx) => this.createOne(tx, userId, dto, occurrenceDateString),
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      )
+
+      created.push(transaction)
+    }
+
+    return created
+  }
+
+  private addMonthsSafe(date: Date, months: number): Date {
+    const result = new Date(date)
+    const originalDay = date.getDate()
+
+    result.setDate(1)
+    result.setMonth(result.getMonth() + months)
+
+    const lastDayOfTargetMonth = new Date(
+      result.getFullYear(),
+      result.getMonth() + 1,
+      0,
+    ).getDate()
+
+    result.setDate(Math.min(originalDay, lastDayOfTargetMonth))
+
+    return result
+  }
+
+  findAll(
+    userId: string,
+    period?: { from?: string; to?: string },
+  ) {
+    const dateFilter = getDateRangeFilter(period)
+
     return this.prisma.transaction.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateFilter && { date: dateFilter }),
+      },
       orderBy: { date: "desc" },
       include: {
         account: true,

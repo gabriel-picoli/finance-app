@@ -16,6 +16,7 @@ import { useCreateDrawer } from "@/providers/create-drawer"
 
 import { useTimeline } from "../../hooks/useTimeline"
 import { useDeleteTransactionMutation } from "../../queries/transactions.mutations"
+import type { TransactionsFilter } from "../../services/transactions.service"
 import { TransactionForm } from "../transactions-form"
 import { buildColumns } from "./columns"
 import {
@@ -31,11 +32,15 @@ import {
   TableWrapper,
 } from "./transactions-table.styles"
 
-export function TransactionsTable() {
+type TransactionsTableProps = {
+  filter?: TransactionsFilter
+}
+
+export function TransactionsTable({ filter }: TransactionsTableProps) {
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
-  const { items, isLoading } = useTimeline()
+  const { items, isLoading } = useTimeline(filter)
 
   const { open, close } = useCreateDrawer()
 

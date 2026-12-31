@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query"
 
-import { transfersService } from "../services/transfers.service"
+import {
+  type TransfersFilter,
+  transfersService,
+} from "../services/transfers.service"
 import { transfersKeys } from "./transfers.keys"
 
-export function useTransfersQuery() {
+export function useTransfersQuery(filter?: TransfersFilter) {
   return useQuery({
-    queryKey: transfersKeys.lists(),
-    queryFn: transfersService.findAll,
+    queryKey: transfersKeys.list(filter),
+    queryFn: () => transfersService.findAll(filter),
   })
 }

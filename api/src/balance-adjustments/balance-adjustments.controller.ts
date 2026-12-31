@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   UseGuards,
 } from "@nestjs/common"
 
@@ -30,8 +31,12 @@ export class BalanceAdjustmentsController {
   }
 
   @Get()
-  findAll(@CurrentUser() user: AuthenticatedUser) {
-    return this.balanceAdjustmentsService.findAll(user.userId)
+  findAll(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query("from") from?: string,
+    @Query("to") to?: string,
+  ) {
+    return this.balanceAdjustmentsService.findAll(user.userId, { from, to })
   }
 
   @Delete(":id")

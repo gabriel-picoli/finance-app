@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query"
 
-import { transactionsService } from "../services/transactions.service"
+import {
+  type TransactionsFilter,
+  transactionsService,
+} from "../services/transactions.service"
 import { transactionsKeys } from "./transactions.keys"
 
-export function useTransactionsQuery() {
+export function useTransactionsQuery(filter?: TransactionsFilter) {
   return useQuery({
-    queryKey: transactionsKeys.lists(),
-    queryFn: transactionsService.findAll,
+    queryKey: transactionsKeys.list(filter),
+    queryFn: () => transactionsService.findAll(filter),
   })
 }
 

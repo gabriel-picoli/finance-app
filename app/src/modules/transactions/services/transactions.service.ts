@@ -6,6 +6,11 @@ import type {
   UpdateTransactionInput,
 } from "../types/transaction.types"
 
+export type TransactionsFilter = {
+  from?: string
+  to?: string
+}
+
 function normalizeTransaction(raw: Transaction): Transaction {
   return {
     ...raw,
@@ -17,8 +22,13 @@ function normalizeTransaction(raw: Transaction): Transaction {
 }
 
 export const transactionsService = {
-  findAll: async () => {
-    const { data } = await apiClient.get<Transaction[]>("/transactions")
+  findAll: async (filter?: TransactionsFilter) => {
+    const { data } = await apiClient.get<Transaction[]>("/transactions", {
+      params: {
+        from: filter?.from,
+        to: filter?.to,
+      },
+    })
 
     return data.map(normalizeTransaction)
   },
